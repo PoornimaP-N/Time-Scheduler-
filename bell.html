@@ -1,0 +1,4259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Scheduler Pro - Student Time Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* CSS styles remain the same as in the original code */
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f3f4f6;
+            --border-color: #e5e7eb;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            background-color: var(--light-color);
+        }
+        .dark {
+            background-color: #111827;
+            color: #f3f4f6;
+        }
+        .dark .bg-white {
+            background-color: #1f2937 !important;
+        }
+        .dark .bg-gray-50 {
+            background-color: #1f2937 !important;
+        }
+        .dark .bg-gray-100 {
+            background-color: #374151 !important;
+        }
+        .dark .text-gray-700 {
+            color: #d1d5db !important;
+        }
+        .dark .text-gray-600 {
+            color: #9ca3af !important;
+        }
+        .dark .border-gray-200 {
+            border-color: #374151 !important;
+        }
+        .dark .hover\:bg-gray-100:hover {
+            background-color: #374151 !important;
+        }
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        @media (min-width: 640px) {
+            .container {
+                padding: 0 1.5rem;
+            }
+        }
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+        }
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #6d28d9;
+        }
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        .btn-success:hover {
+            background-color: #059669;
+        }
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+        .btn-ghost {
+            background: transparent;
+            color: var(--dark-color);
+        }
+        .btn-ghost:hover {
+            background-color: var(--light-color);
+        }
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+        .input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+        .input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .badge-primary {
+            background-color: rgba(79, 70, 229, 0.1);
+            color: var(--primary-color);
+        }
+        .badge-secondary {
+            background-color: rgba(124, 58, 237, 0.1);
+            color: var(--secondary-color);
+        }
+        .badge-success {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+        .badge-warning {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+        .badge-danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 1rem;
+        }
+        .modal.hidden {
+            display: none;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            max-width: 100%;
+            width: 32rem;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .modal-body {
+            padding: 1.5rem;
+        }
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+        .current-class-bar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-lg);
+        }
+        .current-class-bar h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .current-class-bar p {
+            opacity: 0.9;
+            margin: 0;
+        }
+        .timetable-grid {
+            display: grid;
+            grid-template-columns: 80px repeat(7, 1fr);
+            gap: 1px;
+            background-color: var(--border-color);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            overflow: hidden;
+        }
+        .timetable-header {
+            background-color: var(--light-color);
+            padding: 0.75rem;
+            text-align: center;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        .timetable-time {
+            background-color: var(--light-color);
+            padding: 0.75rem 0.5rem;
+            text-align: center;
+            font-weight: 500;
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        .timetable-cell {
+            background-color: white;
+            min-height: 80px;
+            padding: 0.5rem;
+            position: relative;
+        }
+        .timetable-cell:hover {
+            background-color: var(--light-color);
+        }
+        .class-block {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            margin-bottom: 0.25rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .class-block:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        .class-active {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            animation: pulse 2s infinite;
+        }
+        .class-upcoming {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+        }
+        .break-block {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            margin-bottom: 0.25rem;
+            text-align: center;
+        }
+        .current-time-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: var(--danger-color);
+            z-index: 10;
+            pointer-events: none;
+        }
+        .current-time-label {
+            position: absolute;
+            right: 0.5rem;
+            top: -0.75rem;
+            background-color: var(--danger-color);
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            z-index: 11;
+        }
+        .task-card, .class-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        .task-card:hover, .class-card:hover {
+            box-shadow: var(--shadow);
+            transform: translateY(-2px);
+        }
+        .class-card.active {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+            border: none;
+        }
+        .class-card.upcoming {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+            color: white;
+            border: none;
+        }
+        .notification-panel {
+            position: fixed;
+            right: 0;
+            top: 4rem;
+            width: 20rem;
+            max-width: 90vw;
+            background: white;
+            box-shadow: var(--shadow-lg);
+            border-radius: 0.75rem 0 0 0.75rem;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 40;
+        }
+        .notification-panel.show {
+            transform: translateX(0);
+        }
+        .notification-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        .notification-timer {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 0.5rem;
+        }
+        .transition-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: var(--shadow-lg);
+            z-index: 100;
+            text-align: center;
+            max-width: 90vw;
+        }
+        .transition-indicator.hidden {
+            display: none;
+        }
+        .transition-indicator h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .transition-indicator p {
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .stat-card .stat-info h4 {
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 500;
+            margin: 0;
+        }
+        .stat-card .stat-info p {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 0;
+        }
+        .stat-card .stat-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .stat-icon.blue {
+            background-color: rgba(79, 70, 229, 0.1);
+            color: var(--primary-color);
+        }
+        .stat-icon.purple {
+            background-color: rgba(124, 58, 237, 0.1);
+            color: var(--secondary-color);
+        }
+        .stat-icon.green {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+        .stat-icon.orange {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+        .nav-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+        }
+        .nav-tab {
+            padding: 0.75rem 1.5rem;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .nav-tab:hover {
+            color: var(--dark-color);
+        }
+        .nav-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 0.75rem;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .stat-card {
+                padding: 1rem;
+            }
+            .stat-card .stat-info p {
+                font-size: 1.5rem;
+            }
+            .stat-card .stat-icon {
+                width: 2.5rem;
+                height: 2.5rem;
+                font-size: 1.25rem;
+            }
+            .timetable-grid {
+                grid-template-columns: 60px repeat(7, 1fr);
+            }
+            .timetable-header, .timetable-time {
+                padding: 0.5rem 0.25rem;
+                font-size: 0.75rem;
+            }
+            .timetable-cell {
+                min-height: 60px;
+                padding: 0.25rem;
+            }
+            .class-block {
+                font-size: 0.625rem;
+                padding: 0.25rem;
+            }
+            .modal-content {
+                margin: 1rem;
+            }
+            .notification-panel {
+                width: 100%;
+                max-width: 20rem;
+            }
+        }
+        .stopwatch {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            margin-top: 0.75rem;
+        }
+        .stopwatch-time {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 0.5rem;
+        }
+        .stopwatch-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+        .login-container {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 1rem;
+            padding: 2.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            max-width: 400px;
+            width: 100%;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .login-header i {
+            font-size: 3rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        .login-header h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        .login-header p {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .login-form {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .login-form h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        .btn-login {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 1rem;
+        }
+        .btn-login:hover {
+            background: linear-gradient(135deg, #5558e3, #7c3aed);
+        }
+        .login-footer {
+            text-align: center;
+            font-size: 0.875rem;
+            color: #4b5563;
+        }
+        .login-footer a {
+            color: #6366f1;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+        .focus-mode header,
+        .focus-mode .nav-tabs,
+        .focus-mode .stats-grid {
+            display: none;
+        }
+        .focus-mode main {
+            padding-top: 2rem;
+        }
+        .note-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        .note-card:hover {
+            box-shadow: var(--shadow);
+            transform: translateY(-2px);
+        }
+        .note-tag {
+            display: inline-block;
+            background-color: rgba(79, 70, 229, 0.1);
+            color: var(--primary-color);
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+        .class-block-actions {
+            position: absolute;
+            top: 0.25rem;
+            right: 0.25rem;
+            display: flex;
+            gap: 0.25rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .class-block:hover .class-block-actions {
+            opacity: 1;
+        }
+        .class-block-actions button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .class-block-actions button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .focus-timer-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .focus-timer-display {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            font-family: monospace;
+        }
+        .focus-timer-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .focus-timer-presets {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .timer-preset {
+            padding: 0.5rem 1rem;
+            background: var(--light-color);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .timer-preset:hover, .timer-preset.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        .edit-timer-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .edit-timer-btn:hover {
+            text-decoration: underline;
+        }
+        .timer-edit-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 60;
+        }
+        .timer-edit-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+        }
+        .whatsapp-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 320px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            overflow: hidden;
+            transform: translateY(150%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+        }
+        .whatsapp-notification.show {
+            transform: translateY(0);
+        }
+        .whatsapp-notification-header {
+            background: #075e54;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .whatsapp-notification-header h4 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .whatsapp-notification-time {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        .whatsapp-notification-body {
+            padding: 12px 16px;
+            display: flex;
+        }
+        .whatsapp-notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #128c7e;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        .whatsapp-notification-content {
+            flex: 1;
+        }
+        .whatsapp-notification-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+        .whatsapp-notification-message {
+            font-size: 13px;
+            color: #333;
+            line-height: 1.4;
+        }
+        .whatsapp-notification-close {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .whatsapp-notification-close:hover {
+            color: white;
+        }
+        .notification-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 320px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .service-worker-notice {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 12px 16px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 1000;
+            max-width: 300px;
+            font-size: 14px;
+        }
+        .service-worker-notice button {
+            background: none;
+            border: none;
+            color: #007bff;
+            text-decoration: underline;
+            cursor: pointer;
+            padding: 0;
+            margin-left: 5px;
+            font-size: inherit;
+        }
+        .notification-permission-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #4f46e5;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 9999;
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .notification-permission-banner.show {
+            transform: translateY(0);
+        }
+        .notification-permission-banner button {
+            background: white;
+            color: #4f46e5;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-left: 12px;
+            transition: all 0.2s ease;
+        }
+        .notification-permission-banner button:hover {
+            background: #f3f4f6;
+            transform: translateY(-1px);
+        }
+        .notification-status {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 12px 16px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 300px;
+        }
+        .notification-status.success {
+            border-left: 4px solid #10b981;
+        }
+        .notification-status.error {
+            border-left: 4px solid #ef4444;
+        }
+        .notification-status.warning {
+            border-left: 4px solid #f59e0b;
+        }
+        .notification-status.info {
+            border-left: 4px solid #3b82f6;
+        }
+        .notification-status-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .notification-status-icon.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+        .notification-status-icon.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+        .notification-status-icon.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+        .notification-status-icon.info {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+        .notification-status-text {
+            font-size: 14px;
+            color: #374151;
+        }
+        .notification-status-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .notification-history {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 320px;
+            max-height: 400px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            transform: translateY(120%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+        .notification-history.show {
+            transform: translateY(0);
+        }
+        .notification-history-header {
+            background: #4f46e5;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .notification-history-header h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .notification-history-close {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .notification-history-list {
+            padding: 8px 0;
+        }
+        .notification-history-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .notification-history-item:last-child {
+            border-bottom: none;
+        }
+        .notification-history-time {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+        .notification-history-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .notification-history-message {
+            font-size: 14px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <!-- Audio for alarms -->
+    <audio id="alarmSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSp+0fPTgjMGHm7A7+OZURE" type="audio/wav">
+    </audio>
+    <audio id="classEndSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSp+0fPTgjMGHm7A7+OZURE" type="audio/wav">
+    </audio>
+    <audio id="nextClassSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSp+0fPTgjMGHm7A7+OZURE" type="audio/wav">
+    </audio>
+    
+    <!-- Notification Permission Banner -->
+    <div id="notificationPermissionBanner" class="notification-permission-banner">
+        <div>Enable notifications to receive alerts for your classes and events, even when this tab is not active.</div>
+        <button id="enableNotificationsBtn">Enable Notifications</button>
+    </div>
+    
+    <!-- Service Worker Registration Notice -->
+    <div id="serviceWorkerNotice" class="service-worker-notice" style="display: none;">
+        <div>Notifications are blocked. Please enable them in your browser settings to receive alerts.</div>
+    </div>
+    
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="notification-container"></div>
+    
+    <!-- Notification Status Indicator -->
+    <div id="notificationStatus" class="notification-status" style="display: none;">
+        <div class="notification-status-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <div class="notification-status-text"></div>
+        <button class="notification-status-close" onclick="hideNotificationStatus()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    
+    <!-- Notification History Panel -->
+    <div id="notificationHistory" class="notification-history">
+        <div class="notification-history-header">
+            <h3>Today's Notifications</h3>
+            <button class="notification-history-close" onclick="toggleNotificationHistory()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="notificationHistoryList" class="notification-history-list">
+            <!-- Notification history will be populated here -->
+        </div>
+    </div>
+    
+    <!-- Authentication Screen -->
+    <div id="authScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-500 to-purple-600 p-4">
+        <div class="login-container">
+            <div class="login-header">
+                <i class="fas fa-calendar-check"></i>
+                <h1>Time Scheduler Pro</h1>
+                <p>Student Time Management System</p>
+            </div>
+            
+            <div id="loginForm" class="login-form">
+                <h2>Login</h2>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required class="form-control" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" required class="form-control" placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="btn-login">Login</button>
+                </form>
+                <div class="login-footer">
+                    Don't have an account? 
+                    <a href="#" onclick="showSignup()">Sign up</a>
+                </div>
+            </div>
+            
+            <div id="signupForm" class="login-form hidden">
+                <h2>Sign Up</h2>
+                <form onsubmit="handleSignup(event)">
+                    <div class="form-group">
+                        <label for="signupName">Full Name</label>
+                        <input type="text" id="signupName" required class="form-control" placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmail">Email</label>
+                        <input type="email" id="signupEmail" required class="form-control" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" required class="form-control" placeholder="Create a password">
+                    </div>
+                    <button type="submit" class="btn-login">Sign Up</button>
+                </form>
+                <div class="login-footer">
+                    Already have an account? 
+                    <a href="#" onclick="showLogin()">Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Application -->
+    <div id="appScreen" class="hidden min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-sm sticky top-0 z-30">
+            <div class="container">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center space-x-4">
+                        <i class="fas fa-calendar-check text-3xl text-indigo-500"></i>
+                        <h1 class="text-2xl font-bold text-gray-800">Time Scheduler Pro</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="toggleDarkMode()" class="p-2 rounded-lg hover:bg-gray-100 transition">
+                            <i id="darkModeIcon" class="fas fa-moon text-gray-600"></i>
+                        </button>
+                        <button onclick="toggleFocusMode()" class="p-2 rounded-lg hover:bg-gray-100 transition">
+                            <i class="fas fa-eye text-gray-600"></i>
+                        </button>
+                        <button onclick="showNotesModal()" class="p-2 rounded-lg hover:bg-gray-100 transition">
+                            <i class="fas fa-sticky-note text-gray-600"></i>
+                        </button>
+                        <button onclick="toggleNotificationHistory()" class="p-2 rounded-lg hover:bg-gray-100 transition relative">
+                            <i class="fas fa-bell text-gray-600"></i>
+                            <span id="notificationBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full hidden"></span>
+                        </button>
+                        <div class="flex items-center space-x-2">
+                            <img id="userAvatar" src="https://picsum.photos/seed/user/40/40.jpg" alt="User" class="w-10 h-10 rounded-full">
+                            <span id="userName" class="text-gray-700 font-medium hidden md:block">User</span>
+                            <button onclick="logout()" class="ml-2 text-red-500 hover:text-red-700">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="container py-6">
+            <!-- Current Class Info Bar -->
+            <div id="currentClassBar" class="current-class-bar hidden">
+                <h3 id="currentClassTitle">No Class in Progress</h3>
+                <p id="currentClassDetails">Check your timetable for upcoming classes</p>
+                <div id="stopwatchContainer" class="stopwatch hidden">
+                    <span class="stopwatch-label">Time Remaining:</span>
+                    <span id="stopwatchTime" class="stopwatch-time">00:00</span>
+                </div>
+            </div>
+            
+            <!-- Dashboard Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h4>Today's Tasks</h4>
+                        <p id="todayTasksCount">0</p>
+                    </div>
+                    <div class="stat-icon blue">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h4>Classes Today</h4>
+                        <p id="classesTodayCount">0</p>
+                    </div>
+                    <div class="stat-icon purple">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h4>Next Class</h4>
+                        <p id="nextClassTime">--:--</p>
+                    </div>
+                    <div class="stat-icon orange">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h4>Next Class Schedule</h4>
+                        <p id="nextClassSchedule">--:--</p>
+                    </div>
+                    <div class="stat-icon green">
+                        <i class="fas fa-forward"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs">
+                <button onclick="showView('dashboard')" class="nav-tab active">
+                    <i class="fas fa-home mr-2"></i>Dashboard
+                </button>
+                <button onclick="showView('timetable')" class="nav-tab">
+                    <i class="fas fa-table mr-2"></i>Timetable
+                </button>
+                <button onclick="showView('day')" class="nav-tab">
+                    <i class="fas fa-calendar-day mr-2"></i>Day View
+                </button>
+                <button onclick="showView('week')" class="nav-tab">
+                    <i class="fas fa-calendar-week mr-2"></i>Week View
+                </button>
+                <button onclick="showView('month')" class="nav-tab">
+                    <i class="fas fa-calendar-alt mr-2"></i>Month View
+                </button>
+                <button onclick="showView('tasks')" class="nav-tab">
+                    <i class="fas fa-list-check mr-2"></i>All Tasks
+                </button>
+            </div>
+            
+            <!-- Dashboard View -->
+            <div id="dashboardView" class="view-content">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Today's Schedule -->
+                    <div class="lg:col-span-2">
+                        <div class="card">
+                            <div class="modal-header">
+                                <h2 class="text-xl font-semibold text-gray-800">Today's Schedule</h2>
+                                <div class="flex space-x-2">
+                                    <button onclick="openTaskModal()" class="btn btn-primary">
+                                        <i class="fas fa-plus mr-2"></i>Add Task
+                                    </button>
+                                    <button onclick="openClassModal()" class="btn btn-secondary">
+                                        <i class="fas fa-plus mr-2"></i>Add Class
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="modal-body">
+                                <div id="todaySchedule" class="space-y-3">
+                                    <!-- Tasks will be dynamically added here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Progress Chart -->
+                    <div>
+                        <div class="card">
+                            <div class="modal-header">
+                                <h2 class="text-xl font-semibold text-gray-800">Weekly Progress</h2>
+                            </div>
+                            <div class="modal-body">
+                                <canvas id="progressChart" width="400" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Quick Actions -->
+                <div class="mt-6">
+                    <div class="card">
+                        <div class="modal-header">
+                            <h2 class="text-xl font-semibold text-gray-800">Quick Actions</h2>
+                        </div>
+                        <div class="modal-body">
+                            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                                <button onclick="exportTasks()" class="flex flex-col items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                    <i class="fas fa-download text-2xl text-blue-500 mb-2"></i>
+                                    <span class="text-sm font-medium">Export</span>
+                                </button>
+                                <button onclick="document.getElementById('importFile').click()" class="flex flex-col items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                    <i class="fas fa-upload text-2xl text-green-500 mb-2"></i>
+                                    <span class="text-sm font-medium">Import</span>
+                                    <input type="file" id="importFile" accept=".csv,.json" class="hidden" onchange="importTasks(event)">
+                                </button>
+                                <button onclick="showSearchModal()" class="flex flex-col items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                    <i class="fas fa-search text-2xl text-purple-500 mb-2"></i>
+                                    <span class="text-sm font-medium">Search</span>
+                                </button>
+                                <button onclick="checkNotificationStatus()" class="flex flex-col items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                    <i class="fas fa-info-circle text-2xl text-blue-500 mb-2"></i>
+                                    <span class="text-sm font-medium">Check Status</span>
+                                </button>
+                                <button onclick="manuallyRequestNotificationPermission()" class="flex flex-col items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                    <i class="fas fa-bell text-2xl text-yellow-500 mb-2"></i>
+                                    <span class="text-sm font-medium">Enable Notifications</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Timetable View -->
+            <div id="timetableView" class="view-content hidden">
+                <div class="card">
+                    <div class="modal-header">
+                        <h2 class="text-xl font-semibold text-gray-800">Weekly Class Timetable</h2>
+                        <button onclick="openClassModal()" class="btn btn-secondary">
+                            <i class="fas fa-plus mr-2"></i>Add Class
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="timetableContent" class="overflow-x-auto">
+                            <!-- Timetable will be generated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Day View -->
+            <div id="dayView" class="view-content hidden">
+                <div class="card">
+                    <div class="modal-header">
+                        <h2 class="text-xl font-semibold text-gray-800">Day View</h2>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="changeDay(-1)" class="p-2 hover:bg-gray-100 rounded-lg">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <span id="currentDay" class="font-medium"></span>
+                            <button onclick="changeDay(1)" class="p-2 hover:bg-gray-100 rounded-lg">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="modal-body">
+                        <div id="daySchedule" class="space-y-2 overflow-x-auto">
+                            <!-- Hourly schedule will be added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Week View -->
+            <div id="weekView" class="view-content hidden">
+                <div class="card">
+                    <div class="modal-header">
+                        <h2 class="text-xl font-semibold text-gray-800">Week View</h2>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="changeWeek(-1)" class="p-2 hover:bg-gray-100 rounded-lg">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <span id="currentWeek" class="font-medium"></span>
+                            <button onclick="changeWeek(1)" class="p-2 hover:bg-gray-100 rounded-lg">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="modal-body">
+                        <div id="weekSchedule" class="grid grid-cols-1 sm:grid-cols-7 gap-2">
+                            <!-- Week days will be added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Month View -->
+            <div id="monthView" class="view-content hidden">
+                <div class="card">
+                    <div class="modal-header">
+                        <h2 class="text-xl font-semibold text-gray-800">Month View</h2>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="changeMonth(-1)" class="p-2 hover:bg-gray-100 rounded-lg">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <span id="currentMonth" class="font-medium"></span>
+                            <button onclick="changeMonth(1)" class="p-2 hover:bg-gray-100 rounded-lg">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="modal-body">
+                        <div id="monthSchedule" class="grid grid-cols-7 gap-1 text-xs sm:text-sm">
+                            <!-- Month calendar will be added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- All Tasks View -->
+            <div id="tasksView" class="view-content hidden">
+                <div class="card">
+                    <div class="modal-header">
+                        <h2 class="text-xl font-semibold text-gray-800">All Tasks</h2>
+                        <div class="flex space-x-2">
+                            <button onclick="openTaskModal()" class="btn btn-primary">
+                                <i class="fas fa-plus mr-2"></i>Add Task
+                            </button>
+                            <button onclick="openClassModal()" class="btn btn-secondary">
+                                <i class="fas fa-plus mr-2"></i>Add Class
+                            </button>
+                        </div>
+                    </div>
+                    <div class="modal-body">
+                        <div id="allTasks" class="space-y-3">
+                            <!-- All tasks will be listed here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Task Modal -->
+    <div id="taskModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-xl font-semibold">Add New Task</h3>
+            </div>
+            <div class="modal-body">
+                <form id="taskForm" onsubmit="saveTask(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Task Title</label>
+                        <input type="text" id="taskTitle" required class="input" placeholder="Enter task title">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Description</label>
+                        <textarea id="taskDescription" rows="3" class="input" placeholder="Enter description (optional)"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Date</label>
+                            <input type="date" id="taskDate" required class="input">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Time</label>
+                            <input type="time" id="taskTime" required class="input">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Category</label>
+                        <select id="taskCategory" class="input">
+                            <option value="work">Work</option>
+                            <option value="study">Study</option>
+                            <option value="personal">Personal</option>
+                            <option value="health">Health</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Recurring</label>
+                        <select id="taskRecurring" class="input">
+                            <option value="none">None</option>
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Notification (minutes before)</label>
+                        <input type="number" id="taskNotification" min="5" max="60" value="15" class="input" placeholder="15">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeTaskModal()" class="btn btn-ghost">Cancel</button>
+                <button type="submit" form="taskForm" class="btn btn-primary">Save Task</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Class Modal -->
+    <div id="classModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-xl font-semibold" id="classModalTitle">Add New Class</h3>
+            </div>
+            <div class="modal-body">
+                <form id="classForm" onsubmit="saveClass(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Subject</label>
+                        <input type="text" id="classSubject" required class="input" placeholder="Enter subject name">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Teacher</label>
+                        <input type="text" id="classTeacher" class="input" placeholder="Enter teacher name">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Room</label>
+                        <input type="text" id="classRoom" class="input" placeholder="Enter room number">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Day</label>
+                            <select id="classDay" required class="input">
+                                <option value="monday">Monday</option>
+                                <option value="tuesday">Tuesday</option>
+                                <option value="wednesday">Wednesday</option>
+                                <option value="thursday">Thursday</option>
+                                <option value="friday">Friday</option>
+                                <option value="saturday">Saturday</option>
+                                <option value="sunday">Sunday</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Start Time</label>
+                            <input type="time" id="classTime" required class="input">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">End Time</label>
+                            <input type="time" id="classEndTime" required class="input">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Break Time (minutes)</label>
+                            <input type="number" id="classBreakTime" min="0" max="60" value="0" class="input" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Reminder (minutes before)</label>
+                        <input type="number" id="classReminder" min="5" max="30" value="10" class="input" placeholder="10">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeClassModal()" class="btn btn-ghost">Cancel</button>
+                <button type="submit" form="classForm" class="btn btn-secondary" id="saveClassBtn">Save Class</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Search Modal -->
+    <div id="searchModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-xl font-semibold">Search Tasks & Classes</h3>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="searchInput" onkeyup="searchTasks()" class="input" placeholder="Search by title, subject, or description...">
+                <div id="searchResults" class="mt-4 max-h-60 overflow-y-auto">
+                    <!-- Search results will appear here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeSearchModal()" class="btn btn-ghost">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notes Modal -->
+    <div id="notesModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-xl font-semibold">My Notes</h3>
+            </div>
+            <div class="modal-body">
+                <div class="mb-4">
+                    <button onclick="addNewNote()" class="btn btn-primary">
+                        <i class="fas fa-plus mr-2"></i>Add New Note
+                    </button>
+                </div>
+                <div id="notesList" class="space-y-3 max-h-96 overflow-y-auto">
+                    <!-- Notes will be dynamically added here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeNotesModal()" class="btn btn-ghost">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Note Editor Modal -->
+    <div id="noteEditorModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-xl font-semibold" id="noteEditorTitle">Add Note</h3>
+            </div>
+            <div class="modal-body">
+                <form id="noteForm" onsubmit="saveNote(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Title</label>
+                        <input type="text" id="noteTitle" required class="input" placeholder="Enter note title">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Content</label>
+                        <textarea id="noteContent" rows="5" required class="input" placeholder="Enter note content"></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Associate with (optional)</label>
+                        <select id="noteAssociation" class="input">
+                            <option value="">None</option>
+                            <optgroup label="Tasks">
+                                <!-- Tasks will be populated here -->
+                            </optgroup>
+                            <optgroup label="Classes">
+                                <!-- Classes will be populated here -->
+                            </optgroup>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeNoteEditorModal()" class="btn btn-ghost">Cancel</button>
+                <button type="submit" form="noteForm" class="btn btn-primary">Save Note</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification Panel -->
+    <div id="notificationPanel" class="notification-panel">
+        <div class="modal-header">
+            <h3 class="text-lg font-semibold">Notifications</h3>
+        </div>
+        <div id="notificationList" class="max-h-96 overflow-y-auto">
+            <!-- Notifications will appear here -->
+        </div>
+    </div>
+    
+    <!-- Transition Indicator -->
+    <div id="transitionIndicator" class="transition-indicator hidden">
+        <h3 id="transitionTitle">Class Transition</h3>
+        <p id="transitionMessage">Message</p>
+        <button onclick="hideTransitionIndicator()" class="btn btn-ghost">Got it!</button>
+    </div>
+    
+    <script>
+        // Global Variables
+        let currentUser = null;
+        let tasks = [];
+        let classes = [];
+        let notes = [];
+        let notifications = [];
+        let notificationHistory = [];
+        let currentDate = new Date();
+        let currentView = 'dashboard';
+        let darkMode = false;
+        let focusMode = false;
+        let notificationInterval = null;
+        let classNotificationInterval = null;
+        let progressChart = null;
+        let lastClassEndCheck = null;
+        let lastNextClassCheck = null;
+        let stopwatchInterval = null;
+        let currentNoteId = null;
+        let editingClassId = null;
+        let focusClassTimerInterval = null;
+        let focusTaskTimerInterval = null;
+        let focusTimerInterval = null;
+        let focusTimeLeft = 25 * 60; // 25 minutes in seconds
+        let notificationTimers = {}; // To store notification timer intervals
+        let focusTimerDuration = 25; // Default focus timer duration in minutes
+        let previousView = 'dashboard'; // Track previous view for back button
+        let studyHours = {}; // Track study hours for each day
+        let popupNotifications = []; // Track popup notifications
+        let notificationPermissionGranted = false;
+        let serviceWorkerRegistered = false;
+        let serviceWorker = null;
+        
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserData();
+            initializeApp();
+        });
+        
+        // Service Worker Registration
+        function registerServiceWorker() {
+            // Service Worker Code as a string
+            const swCode = `
+                let classSchedule = [];
+                let notificationHistory = [];
+
+                self.addEventListener('install', event => {
+                    self.skipWaiting();
+                });
+
+                self.addEventListener('activate', event => {
+                    event.waitUntil(self.clients.claim());
+                });
+
+                self.addEventListener('message', event => {
+                    if (event.data && event.data.type === 'CLASS_SCHEDULE') {
+                        classSchedule = event.data.classes;
+                        scheduleNotifications();
+                    } else if (event.data && event.data.type === 'NOTIFICATION_HISTORY') {
+                        notificationHistory = event.data.history;
+                    }
+                });
+
+                function scheduleNotifications() {
+                    const now = new Date();
+                    const today = now.toISOString().split('T')[0];
+                    const dayName = now.toLocaleDateString('en', { weekday: 'long' }).toLowerCase();
+
+                    // Filter classes for today
+                    const todayClasses = classSchedule.filter(c => c.day === dayName);
+
+                    todayClasses.forEach(classItem => {
+                        const classTime = new Date(\`\${today} \${classItem.time}\`);
+                        const notificationTime = new Date(classTime.getTime() - 10 * 60000); // 10 minutes before
+
+                        // If the notification time is in the future, set a timeout
+                        if (notificationTime > now) {
+                            const timeout = notificationTime - now;
+                            setTimeout(() => {
+                                showNotification(classItem);
+                            }, timeout);
+                        }
+                    });
+                }
+
+                function showNotification(classItem) {
+                    const notificationData = {
+                        id: Date.now(),
+                        title: 'Upcoming Class Reminder',
+                        message: \`Your \${classItem.subject} is starting at \${classItem.time} in 10 minutes.\`,
+                        icon: 'https://picsum.photos/seed/notification/64/64.jpg',
+                        badge: 'https://picsum.photos/seed/badge/32/32.jpg',
+                        tag: 'class-reminder-' + classItem.id,
+                        requireInteraction: true,
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    // Add to notification history
+                    notificationHistory.push(notificationData);
+                    
+                    // Send notification history to main thread
+                    self.clients.matchAll().then(clients => {
+                        clients.forEach(client => {
+                            client.postMessage({
+                                type: 'NOTIFICATION_HISTORY_UPDATE',
+                                history: notificationHistory
+                            });
+                        });
+                    });
+                    
+                    self.registration.showNotification(notificationData.title, {
+                        body: notificationData.message,
+                        icon: notificationData.icon,
+                        badge: notificationData.badge,
+                        tag: notificationData.tag,
+                        requireInteraction: notificationData.requireInteraction
+                    });
+                }
+            `;
+
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register(swUrl)
+                    .then(registration => {
+                        console.log('Service Worker registered with scope:', registration.scope);
+                        serviceWorkerRegistered = true;
+                        serviceWorker = registration;
+                        
+                        // Wait for the service worker to activate
+                        return navigator.serviceWorker.ready;
+                    })
+                    .then(() => {
+                        console.log('Service Worker is ready');
+                        // Send the class schedule to the service worker
+                        sendClassScheduleToServiceWorker();
+                    })
+                    .catch(error => {
+                        console.error('Service Worker registration failed:', error);
+                    });
+            }
+        }
+
+        function sendClassScheduleToServiceWorker() {
+            if (navigator.serviceWorker.controller) {
+                navigator.serviceWorker.controller.postMessage({
+                    type: 'CLASS_SCHEDULE',
+                    classes: classes
+                });
+            }
+            
+            // Also send notification history
+            if (navigator.serviceWorker.controller) {
+                navigator.serviceWorker.controller.postMessage({
+                    type: 'NOTIFICATION_HISTORY',
+                    history: notificationHistory
+                });
+            }
+        }
+        
+        // Notification Functions
+        function initializeNotifications() {
+            console.log('Initializing notifications...');
+            
+            if (!('Notification' in window)) {
+                console.log('This browser does not support notifications.');
+                return;
+            }
+            
+            console.log('Current notification permission:', Notification.permission);
+            
+            if (Notification.permission === 'granted') {
+                notificationPermissionGranted = true;
+                console.log('Notification permission already granted.');
+                registerServiceWorker();
+                scheduleAllClassNotifications();
+                return;
+            }
+            
+            if (Notification.permission === 'denied') {
+                console.log('Notification permission previously denied.');
+                document.getElementById('serviceWorkerNotice').style.display = 'block';
+                return;
+            }
+            
+            // Permission is 'default' - we need to request it
+            console.log('Notification permission not yet decided.');
+            
+            // Try to show the permission banner after a short delay
+            setTimeout(() => {
+                const banner = document.getElementById('notificationPermissionBanner');
+                if (banner) {
+                    console.log('Showing notification permission banner');
+                    banner.classList.add('show');
+                    
+                    const enableBtn = document.getElementById('enableNotificationsBtn');
+                    if (enableBtn) {
+                        // Remove any existing event listeners
+                        enableBtn.replaceWith(enableBtn.cloneNode(true));
+                        
+                        // Get the fresh button
+                        const freshEnableBtn = document.getElementById('enableNotificationsBtn');
+                        freshEnableBtn.onclick = function() {
+                            console.log('Enable notifications button clicked');
+                            Notification.requestPermission().then(permission => {
+                                console.log('Permission request result:', permission);
+                                
+                                if (permission === 'granted') {
+                                    notificationPermissionGranted = true;
+                                    banner.classList.remove('show');
+                                    console.log('Notification permission granted.');
+                                    showNotificationStatus('success', 'Notifications enabled successfully!');
+                                    
+                                    registerServiceWorker();
+                                    scheduleAllClassNotifications();
+                                } else {
+                                    document.getElementById('serviceWorkerNotice').style.display = 'block';
+                                    console.log('Notification permission denied.');
+                                    showNotificationStatus('error', 'Notifications were blocked');
+                                }
+                            }).catch(error => {
+                                console.error('Error requesting notification permission:', error);
+                                showNotificationStatus('error', 'Failed to request notification permission');
+                            });
+                        };
+                    }
+                } else {
+                    console.error('Notification permission banner not found');
+                }
+            }, 1000);
+        }
+
+        function scheduleAllClassNotifications() {
+            console.log('Scheduling notifications for all classes...');
+            classes.forEach(classItem => {
+                scheduleClassNotifications(classItem);
+            });
+            
+            // Also send to service worker
+            sendClassScheduleToServiceWorker();
+        }
+
+        function manuallyRequestNotificationPermission() {
+            console.log('Manually requesting notification permission...');
+            
+            if ('Notification' in window) {
+                Notification.requestPermission().then(permission => {
+                    console.log('Manual permission request result:', permission);
+                    
+                    if (permission === 'granted') {
+                        notificationPermissionGranted = true;
+                        console.log('Notification permission granted.');
+                        showNotificationStatus('success', 'Notifications enabled successfully!');
+                        
+                        registerServiceWorker();
+                        scheduleAllClassNotifications();
+                    } else {
+                        console.log('Notification permission denied.');
+                        showNotificationStatus('error', 'Notifications were blocked');
+                    }
+                }).catch(error => {
+                    console.error('Error manually requesting notification permission:', error);
+                    showNotificationStatus('error', 'Failed to request notification permission');
+                });
+            } else {
+                showNotificationStatus('error', 'This browser does not support notifications');
+            }
+        }
+
+        function checkNotificationStatus() {
+            if ('Notification' in window) {
+                console.log('Notification permission:', Notification.permission);
+                showNotificationStatus('info', `Current notification permission: ${Notification.permission}`);
+                
+                if (Notification.permission === 'granted') {
+                    // Test notification
+                    try {
+                        new Notification('Time Scheduler Pro', {
+                            body: 'This is a test notification',
+                            icon: 'https://picsum.photos/seed/test/64/64.jpg'
+                        });
+                        showNotificationStatus('success', 'Test notification sent!');
+                    } catch (error) {
+                        showNotificationStatus('error', 'Failed to send test notification');
+                    }
+                }
+            } else {
+                showNotificationStatus('error', 'This browser does not support notifications');
+            }
+        }
+        
+        // Notification History Functions
+        function toggleNotificationHistory() {
+            const historyPanel = document.getElementById('notificationHistory');
+            historyPanel.classList.toggle('show');
+            
+            if (historyPanel.classList.contains('show')) {
+                updateNotificationHistory();
+            }
+        }
+        
+        function updateNotificationHistory() {
+            const historyList = document.getElementById('notificationHistoryList');
+            historyList.innerHTML = '';
+            
+            if (notificationHistory.length === 0) {
+                historyList.innerHTML = '<div class="notification-history-item"><p class="text-gray-500 text-center">No notifications today</p></div>';
+                return;
+            }
+            
+            // Sort notifications by timestamp (newest first)
+            const sortedHistory = [...notificationHistory].sort((a, b) => 
+                new Date(b.timestamp) - new Date(a.timestamp)
+            );
+            
+            sortedHistory.forEach(notification => {
+                const item = document.createElement('div');
+                item.className = 'notification-history-item';
+                
+                const time = new Date(notification.timestamp);
+                const timeStr = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                item.innerHTML = `
+                    <div class="notification-history-time">${timeStr}</div>
+                    <div class="notification-history-title">${notification.title}</div>
+                    <div class="notification-history-message">${notification.message}</div>
+                `;
+                
+                historyList.appendChild(item);
+            });
+        }
+        
+        function addToNotificationHistory(notification) {
+            notificationHistory.push(notification);
+            
+            // Update notification badge
+            const badge = document.getElementById('notificationBadge');
+            if (badge) {
+                badge.classList.remove('hidden');
+            }
+            
+            // Update notification history if it's open
+            const historyPanel = document.getElementById('notificationHistory');
+            if (historyPanel.classList.contains('show')) {
+                updateNotificationHistory();
+            }
+        }
+        
+        // Listen for notification history updates from service worker
+        navigator.serviceWorker?.addEventListener('message', event => {
+            if (event.data && event.data.type === 'NOTIFICATION_HISTORY_UPDATE') {
+                notificationHistory = event.data.history;
+                updateNotificationHistory();
+                
+                // Update notification badge
+                const badge = document.getElementById('notificationBadge');
+                if (badge && notificationHistory.length > 0) {
+                    badge.classList.remove('hidden');
+                }
+            }
+        });
+        
+        // Authentication Functions
+        function showSignup() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('signupForm').classList.remove('hidden');
+        }
+        
+        function showLogin() {
+            document.getElementById('signupForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+        }
+        
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showApp();
+            } else {
+                alert('Invalid email or password');
+            }
+        }
+        
+        function handleSignup(event) {
+            event.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            if (users.find(u => u.email === email)) {
+                alert('Email already exists');
+                return;
+            }
+            
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                password,
+                verified: false
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            currentUser = newUser;
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+            showApp();
+        }
+        
+        function showApp() {
+            if (!currentUser) {
+                console.error('No user found');
+                return;
+            }
+            
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('appScreen').classList.remove('hidden');
+            
+            document.getElementById('userName').textContent = currentUser.name;
+            
+            loadData();
+            loadNotes();
+            updateDashboard();
+            updateCurrentClassBar();
+            renderCurrentView();
+            
+            // Initialize notifications
+            initializeNotifications();
+            
+            // Show a one-time prompt for new users
+            setTimeout(() => {
+                if ('Notification' in window && Notification.permission === 'default' && classes.length > 0) {
+                    showNotificationStatus('warning', 'Enable notifications to receive class reminders');
+                }
+            }, 3000);
+            
+            setTimeout(() => {
+                initializeCalendar();
+                updateTimetable();
+            }, 100);
+        }
+        
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('appScreen').classList.add('hidden');
+            clearInterval(notificationInterval);
+            clearInterval(classNotificationInterval);
+            if (stopwatchInterval) clearInterval(stopwatchInterval);
+            
+            // Clear all notification timers
+            Object.values(notificationTimers).forEach(timerId => clearInterval(timerId));
+            notificationTimers = {};
+        }
+        
+        // Data Management
+        function loadData() {
+            try {
+                const allTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+                tasks = allTasks.filter(t => t.userId === currentUser.id);
+                
+                const allClasses = JSON.parse(localStorage.getItem('classes') || '[]');
+                classes = allClasses.filter(c => c.userId === currentUser.id);
+                
+                notifications = JSON.parse(localStorage.getItem('notifications') || '[]');
+            } catch (error) {
+                console.error('Error loading data:', error);
+                tasks = [];
+                classes = [];
+                notifications = [];
+            }
+        }
+        
+        function loadNotes() {
+            try {
+                const allNotes = JSON.parse(localStorage.getItem('notes') || '[]');
+                notes = allNotes.filter(n => n.userId === currentUser.id);
+            } catch (error) {
+                console.error('Error loading notes:', error);
+                notes = [];
+            }
+        }
+        
+        function loadStudyHours() {
+            try {
+                studyHours = JSON.parse(localStorage.getItem(`studyHours_${currentUser.id}`) || '{}');
+            } catch (error) {
+                console.error('Error loading study hours:', error);
+                studyHours = {};
+            }
+        }
+        
+        function saveStudyHours() {
+            localStorage.setItem(`studyHours_${currentUser.id}`, JSON.stringify(studyHours));
+        }
+        
+        function saveData() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            localStorage.setItem('classes', JSON.stringify(classes));
+            localStorage.setItem('notes', JSON.stringify(notes));
+            localStorage.setItem('notifications', JSON.stringify(notifications));
+        }
+        
+        function saveNotes() {
+            localStorage.setItem('notes', JSON.stringify(notes));
+        }
+        
+        // Task Management Functions
+        function openTaskModal() {
+            document.getElementById('taskModal').classList.remove('hidden');
+            document.getElementById('taskDate').value = formatDateForInput(new Date());
+        }
+        
+        function closeTaskModal() {
+            document.getElementById('taskModal').classList.add('hidden');
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDescription').value = '';
+            document.getElementById('taskDate').value = '';
+            document.getElementById('taskTime').value = '';
+            document.getElementById('taskCategory').value = 'work';
+            document.getElementById('taskRecurring').value = 'none';
+            document.getElementById('taskNotification').value = '15';
+        }
+        
+        function saveTask(event) {
+            event.preventDefault();
+            
+            const task = {
+                id: Date.now(),
+                title: document.getElementById('taskTitle').value,
+                description: document.getElementById('taskDescription').value,
+                date: document.getElementById('taskDate').value,
+                time: document.getElementById('taskTime').value,
+                category: document.getElementById('taskCategory').value,
+                recurring: document.getElementById('taskRecurring').value,
+                notification: parseInt(document.getElementById('taskNotification').value),
+                completed: false,
+                userId: currentUser.id
+            };
+            
+            tasks.push(task);
+            saveData();
+            closeTaskModal();
+            updateDashboard();
+            renderCurrentView();
+            
+            scheduleNotification(task);
+        }
+        
+        // Class Management Functions
+        function openClassModal() {
+            // Check if notifications are enabled
+            if ('Notification' in window && Notification.permission !== 'granted' && classes.length === 0) {
+                // This is the first class being added and notifications aren't enabled
+                setTimeout(() => {
+                    showNotificationStatus('warning', 'Enable notifications to receive class reminders');
+                }, 500);
+            }
+            
+            editingClassId = null;
+            document.getElementById('classModalTitle').textContent = 'Add New Class';
+            document.getElementById('saveClassBtn').textContent = 'Save Class';
+            document.getElementById('classModal').classList.remove('hidden');
+            
+            // Reset form
+            document.getElementById('classSubject').value = '';
+            document.getElementById('classTeacher').value = '';
+            document.getElementById('classRoom').value = '';
+            document.getElementById('classDay').value = 'monday';
+            document.getElementById('classTime').value = '';
+            document.getElementById('classEndTime').value = '';
+            document.getElementById('classBreakTime').value = '0';
+            document.getElementById('classReminder').value = '10';
+        }
+        
+        function openEditClassModal(classId) {
+            editingClassId = classId;
+            const classItem = classes.find(c => c.id === classId);
+            
+            if (classItem) {
+                document.getElementById('classModalTitle').textContent = 'Edit Class';
+                document.getElementById('saveClassBtn').textContent = 'Update Class';
+                document.getElementById('classModal').classList.remove('hidden');
+                
+                // Populate form with existing data
+                document.getElementById('classSubject').value = classItem.subject;
+                document.getElementById('classTeacher').value = classItem.teacher || '';
+                document.getElementById('classRoom').value = classItem.room || '';
+                document.getElementById('classDay').value = classItem.day;
+                document.getElementById('classTime').value = classItem.time;
+                document.getElementById('classEndTime').value = classItem.endTime;
+                document.getElementById('classBreakTime').value = classItem.breakTime || 0;
+                document.getElementById('classReminder').value = classItem.reminder || 10;
+            }
+        }
+        
+        function closeClassModal() {
+            document.getElementById('classModal').classList.add('hidden');
+            editingClassId = null;
+        }
+        
+        function saveClass(event) {
+            event.preventDefault();
+            
+            const startTime = document.getElementById('classTime').value;
+            const endTime = document.getElementById('classEndTime').value;
+            
+            // Calculate duration in minutes
+            const [startHours, startMinutes] = startTime.split(':').map(Number);
+            const [endHours, endMinutes] = endTime.split(':').map(Number);
+            const duration = (endHours * 60 + endMinutes) - (startHours * 60 + startMinutes);
+            
+            if (duration <= 0) {
+                alert('End time must be after start time');
+                return;
+            }
+            
+            const classData = {
+                subject: document.getElementById('classSubject').value,
+                teacher: document.getElementById('classTeacher').value,
+                room: document.getElementById('classRoom').value,
+                day: document.getElementById('classDay').value,
+                time: startTime,
+                endTime: endTime,
+                duration: duration,
+                breakTime: parseInt(document.getElementById('classBreakTime').value) || 0,
+                reminder: parseInt(document.getElementById('classReminder').value),
+                userId: currentUser.id
+            };
+            
+            if (editingClassId) {
+                // Update existing class
+                const classIndex = classes.findIndex(c => c.id === editingClassId);
+                if (classIndex !== -1) {
+                    classes[classIndex] = { ...classes[classIndex], ...classData };
+                }
+            } else {
+                // Add new class
+                classData.id = Date.now();
+                classes.push(classData);
+                
+                // Schedule notifications for new class
+                scheduleClassNotifications(classData);
+            }
+            
+            saveData();
+            closeClassModal();
+            updateDashboard();
+            updateCurrentClassBar();
+            renderCurrentView();
+            updateTimetable();
+            
+            // Update service worker with new class schedule
+            sendClassScheduleToServiceWorker();
+        }
+        
+        function deleteTask(taskId) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                tasks = tasks.filter(t => t.id !== taskId);
+                saveData();
+                updateDashboard();
+                renderCurrentView();
+            }
+        }
+        
+        function deleteClass(classId) {
+            if (confirm('Are you sure you want to delete this class?')) {
+                classes = classes.filter(c => c.id !== classId);
+                saveData();
+                updateDashboard();
+                updateCurrentClassBar();
+                renderCurrentView();
+                updateTimetable();
+                
+                // Update service worker with new class schedule
+                sendClassScheduleToServiceWorker();
+            }
+        }
+        
+        function toggleTaskComplete(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                saveData();
+                updateDashboard();
+                renderCurrentView();
+            }
+        }
+        
+        // View Management
+        function showView(view) {
+            // Store current view before switching
+            if (currentView !== 'focus') {
+                previousView = currentView;
+            }
+            
+            currentView = view;
+            document.querySelectorAll('.view-content').forEach(v => v.classList.add('hidden'));
+            document.getElementById(view + 'View').classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            
+            renderCurrentView();
+        }
+        
+        function renderCurrentView() {
+            switch(currentView) {
+                case 'dashboard':
+                    renderDashboard();
+                    break;
+                case 'timetable':
+                    updateTimetable();
+                    break;
+                case 'day':
+                    renderDayView();
+                    break;
+                case 'week':
+                    renderWeekView();
+                    break;
+                case 'month':
+                    renderMonthView();
+                    break;
+                case 'tasks':
+                    renderAllTasks();
+                    break;
+            }
+        }
+        
+        // Current Class Bar Functions
+        function updateCurrentClassBar() {
+            const now = new Date();
+            const today = now.toISOString().split('T')[0];
+            const dayName = now.toLocaleDateString('en', { weekday: 'long' }).toLowerCase();
+            
+            const todayClasses = classes.filter(c => c.day === dayName);
+            const currentClass = todayClasses.find(c => {
+                const classTime = new Date(`${today} ${c.time}`);
+                const endTime = new Date(`${today} ${c.endTime}`);
+                return now >= classTime && now <= endTime;
+            });
+            
+            const currentClassBar = document.getElementById('currentClassBar');
+            const stopwatchContainer = document.getElementById('stopwatchContainer');
+            
+            // Clear any existing stopwatch
+            if (stopwatchInterval) {
+                clearInterval(stopwatchInterval);
+                stopwatchInterval = null;
+            }
+            
+            if (currentClass) {
+                const endTime = new Date(`${today} ${currentClass.endTime}`);
+                
+                currentClassBar.classList.remove('hidden');
+                document.getElementById('currentClassTitle').textContent = currentClass.subject;
+                document.getElementById('currentClassDetails').textContent = 
+                    `Teacher: ${currentClass.teacher || 'TBD'} | Room: ${currentClass.room || 'TBD'} | Ends at ${formatTime(endTime)}`;
+                
+                // Show and start stopwatch
+                stopwatchContainer.classList.remove('hidden');
+                startStopwatch(endTime);
+            } else {
+                const nextClass = todayClasses
+                    .map(c => {
+                        const classTime = new Date(`${today} ${c.time}`);
+                        return {...c, classTime};
+                    })
+                    .filter(c => c.classTime > now)
+                    .sort((a, b) => a.classTime - b.classTime)[0];
+                
+                if (nextClass) {
+                    currentClassBar.classList.remove('hidden');
+                    document.getElementById('currentClassTitle').textContent = 'Next Class';
+                    // Show only teacher name in next class bar
+                    document.getElementById('currentClassDetails').textContent = 
+                        `Teacher: ${nextClass.teacher || 'TBD'}`;
+                    
+                    // Hide stopwatch
+                    stopwatchContainer.classList.add('hidden');
+                } else {
+                    currentClassBar.classList.add('hidden');
+                    stopwatchContainer.classList.add('hidden');
+                }
+            }
+        }
+        
+        // Stopwatch Functions
+        function startStopwatch(endTime) {
+            const stopwatchElement = document.getElementById('stopwatchTime');
+            
+            function updateStopwatch() {
+                const now = new Date();
+                const timeRemaining = endTime - now;
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(stopwatchInterval);
+                    stopwatchElement.textContent = '00:00';
+                    updateCurrentClassBar(); // Refresh to show next class
+                    return;
+                }
+                
+                const minutes = Math.floor(timeRemaining / 60000);
+                const seconds = Math.floor((timeRemaining % 60000) / 1000);
+                
+                stopwatchElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            updateStopwatch();
+            stopwatchInterval = setInterval(updateStopwatch, 1000);
+        }
+        
+        // Dashboard Functions
+        function renderDashboard() {
+            renderTodaySchedule();
+            renderProgressChart();
+        }
+        
+        function renderTodaySchedule() {
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            const dayName = today.toLocaleDateString('en', { weekday: 'long' }).toLowerCase();
+            
+            const todayTasks = tasks.filter(t => t.date === todayStr).sort((a, b) => a.time.localeCompare(b.time));
+            const todayClasses = classes.filter(c => c.day === dayName).sort((a, b) => a.time.localeCompare(b.time));
+            
+            const container = document.getElementById('todaySchedule');
+            container.innerHTML = '';
+            
+            if (todayTasks.length === 0 && todayClasses.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">No tasks or classes scheduled for today</p>';
+                return;
+            }
+            
+            // Combine and sort tasks and classes
+            const allItems = [...todayClasses.map(c => ({...c, type: 'class'})), ...todayTasks.map(t => ({...t, type: 'task'}))];
+            allItems.sort((a, b) => a.time.localeCompare(b.time));
+            
+            allItems.forEach(item => {
+                if (item.type === 'class') {
+                    container.appendChild(createClassElement(item, true));
+                } else {
+                    container.appendChild(createTaskElement(item));
+                }
+            });
+        }
+        
+        function createTaskElement(task) {
+            const div = document.createElement('div');
+            div.className = `task-card ${task.completed ? 'opacity-60' : ''}`;
+            div.dataset.taskId = task.id;
+            
+            const categoryColors = {
+                work: 'blue',
+                study: 'purple',
+                personal: 'green',
+                health: 'red'
+            };
+            
+            const color = categoryColors[task.category];
+            
+            div.innerHTML = `
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2 mb-1">
+                            <span class="badge badge-${color}">${task.category}</span>
+                            ${task.recurring !== 'none' ? '<i class="fas fa-repeat text-gray-400 text-xs"></i>' : ''}
+                        </div>
+                        <h4 class="font-medium ${task.completed ? 'line-through text-gray-500' : 'text-gray-800'}">${task.title}</h4>
+                        ${task.description ? `<p class="text-sm text-gray-600">${task.description}</p>` : ''}
+                        <p class="text-sm text-gray-500">
+                            <i class="far fa-clock mr-1"></i>${task.time}
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-2 ml-4">
+                        <button onclick="toggleTaskComplete(${task.id})" class="p-2 hover:bg-gray-100 rounded-lg">
+                            <i class="fas ${task.completed ? 'fa-check-circle text-green-500' : 'fa-circle text-gray-300'}"></i>
+                        </button>
+                        <button onclick="deleteTask(${task.id})" class="p-2 hover:bg-gray-100 rounded-lg text-red-500">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return div;
+        }
+        
+        function createClassElement(classItem, isToday = false) {
+            const div = document.createElement('div');
+            const now = new Date();
+            const classTime = new Date(`${now.toISOString().split('T')[0]} ${classItem.time}`);
+            const endTime = new Date(`${now.toISOString().split('T')[0]} ${classItem.endTime}`);
+            
+            let statusClass = '';
+            if (now >= classTime && now <= endTime) {
+                statusClass = 'active';
+            } else if (now < classTime) {
+                statusClass = 'upcoming';
+            }
+            
+            div.className = `class-card ${statusClass}`;
+            div.dataset.classId = classItem.id;
+            
+            div.innerHTML = `
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2 mb-1">
+                            <span class="badge badge-purple">
+                                <i class="fas fa-graduation-cap mr-1"></i>Class
+                            </span>
+                        </div>
+                        <h4 class="font-medium">${classItem.subject}</h4>
+                        <p class="text-sm opacity-90">${classItem.teacher} - Room ${classItem.room}</p>
+                        <p class="text-sm opacity-90">
+                            <i class="far fa-clock mr-1"></i>${classItem.time} - ${formatTime(endTime)}
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-2 ml-4">
+                        <button onclick="openEditClassModal(${classItem.id})" class="p-2 hover:bg-white hover:bg-opacity-20 rounded-lg">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteClass(${classItem.id})" class="p-2 hover:bg-white hover:bg-opacity-20 rounded-lg">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return div;
+        }
+        
+        function createTimetableClassElement(classItem) {
+            const div = document.createElement('div');
+            
+            // Determine class status
+            const now = new Date();
+            const classTime = new Date(`${now.toISOString().split('T')[0]} ${classItem.time}`);
+            const endTime = new Date(`${now.toISOString().split('T')[0]} ${classItem.endTime}`);
+            
+            let statusClass = '';
+            if (now >= classTime && now <= endTime) {
+                statusClass = 'class-active';
+            } else if (now < classTime) {
+                statusClass = 'class-upcoming';
+            } else {
+                statusClass = '';
+            }
+            
+            div.className = `class-block ${statusClass}`;
+            div.innerHTML = `
+                <div class="font-semibold truncate">${classItem.subject}</div>
+                <div class="text-xs opacity-90">${classItem.teacher}</div>
+                <div class="text-xs opacity-75">${classItem.room} • ${classItem.time} - ${formatTime(endTime)}</div>
+                <div class="class-block-actions">
+                    <button onclick="openEditClassModal(${classItem.id})" class="btn-sm" title="Edit Class">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button onclick="deleteClass(${classItem.id})" class="btn-sm" title="Delete Class">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            
+            return div;
+        }
+        
+        function updateDashboard() {
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            const dayName = today.toLocaleDateString('en', { weekday: 'long' }).toLowerCase();
+            
+            const todayTasks = tasks.filter(t => t.date === todayStr);
+            const todayClasses = classes.filter(c => c.day === dayName);
+            const completedToday = todayTasks.filter(t => t.completed);
+            
+            document.getElementById('todayTasksCount').textContent = todayTasks.length;
+            document.getElementById('classesTodayCount').textContent = todayClasses.length;
+            
+            // Find next class
+            const nextClass = todayClasses
+                .map(c => {
+                    const classTime = new Date(`${todayStr} ${c.time}`);
+                    return {...c, classTime};
+                })
+                .filter(c => c.classTime > today)
+                .sort((a, b) => a.classTime - b.classTime)[0];
+            
+            if (nextClass) {
+                // Show only the teacher name
+                document.getElementById('nextClassTime').textContent = nextClass.teacher || 'TBD';
+            } else {
+                document.getElementById('nextClassTime').textContent = '--:--';
+            }
+            
+            // Update next class schedule
+            updateNextClassSchedule();
+        }
+        
+        function updateNextClassSchedule() {
+            const now = new Date();
+            const today = now.toISOString().split('T')[0];
+            const dayName = now.toLocaleDateString('en', { weekday: 'long' }).toLowerCase();
+            
+            const todayClasses = classes.filter(c => c.day === dayName);
+            
+            // Sort classes by time
+            todayClasses.sort((a, b) => a.time.localeCompare(b.time));
+            
+            // Find current class if any
+            const currentClass = todayClasses.find(c => {
+                const classTime = new Date(`${today} ${c.time}`);
+                const endTime = new Date(`${today} ${c.endTime}`);
+                return now >= classTime && now <= endTime;
+            });
+            
+            // Find next class after current
+            let nextClassSchedule = null;
+            if (currentClass) {
+                const currentIndex = todayClasses.findIndex(c => c.id === currentClass.id);
+                if (currentIndex < todayClasses.length - 1) {
+                    nextClassSchedule = todayClasses[currentIndex + 1];
+                }
+            } else if (todayClasses.length > 0) {
+                // If no current class, show the first class of the day
+                nextClassSchedule = todayClasses[0];
+            }
+            
+            if (nextClassSchedule) {
+                // Show subject title and time only
+                document.getElementById('nextClassSchedule').textContent = 
+                    `${nextClassSchedule.subject} at ${nextClassSchedule.time}`;
+            } else {
+                document.getElementById('nextClassSchedule').textContent = 'No more classes today';
+            }
+        }
+        
+        function renderProgressChart() {
+            const ctx = document.getElementById('progressChart');
+            if (!ctx) return;
+            
+            if (progressChart) {
+                progressChart.destroy();
+            }
+            
+            const last7Days = [];
+            const completedData = [];
+            const studyHoursData = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayTasks = tasks.filter(t => t.date === dateStr);
+                const completed = dayTasks.filter(t => t.completed);
+                
+                last7Days.push(date.toLocaleDateString('en', { weekday: 'short' }));
+                completedData.push(completed.length);
+                
+                // Add study hours data
+                const hours = studyHours[dateStr] || 0;
+                studyHoursData.push(hours);
+            }
+            
+            progressChart = new Chart(ctx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: last7Days,
+                    datasets: [{
+                        label: 'Completed Tasks',
+                        data: completedData,
+                        backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'Study Hours',
+                        data: studyHoursData,
+                        backgroundColor: 'rgba(79, 70, 229, 0.8)',
+                        borderColor: 'rgba(79, 70, 229, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Timetable Functions
+        function updateTimetable() {
+            const container = document.getElementById('timetableContent');
+            container.innerHTML = '';
+            
+            // Create timetable grid
+            const timetableGrid = document.createElement('div');
+            timetableGrid.className = 'timetable-grid';
+            
+            // Add headers
+            const emptyCorner = document.createElement('div');
+            emptyCorner.className = 'timetable-header';
+            timetableGrid.appendChild(emptyCorner);
+            
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            days.forEach(day => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'timetable-header';
+                dayHeader.textContent = day;
+                timetableGrid.appendChild(dayHeader);
+            });
+            
+            // Generate time slots from 8:00 AM to 8:00 PM
+            const timeSlots = [];
+            for (let hour = 8; hour <= 20; hour++) {
+                timeSlots.push(`${hour.toString().padStart(2, '0')}:00`);
+            }
+            
+            // Add time slots and class cells
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            
+            timeSlots.forEach(time => {
+                // Time slot header
+                const timeHeader = document.createElement('div');
+                timeHeader.className = 'timetable-time';
+                timeHeader.textContent = time;
+                timetableGrid.appendChild(timeHeader);
+                
+                // Add cells for each day
+                days.forEach((day, dayIndex) => {
+                    const cell = document.createElement('div');
+                    cell.className = 'timetable-cell';
+                    cell.dataset.day = day.toLowerCase();
+                    cell.dataset.time = time;
+                    
+                    // Find classes for this day and time
+                    const dayClasses = classes.filter(c => c.day === day.toLowerCase());
+                    const hourClasses = dayClasses.filter(c => c.time.startsWith(time.split(':')[0]));
+                    
+                    hourClasses.forEach(classItem => {
+                        const classBlock = createTimetableClassElement(classItem);
+                        cell.appendChild(classBlock);
+                        
+                        // Add break time if applicable
+                        if (classItem.breakTime > 0) {
+                            const breakBlock = document.createElement('div');
+                            breakBlock.className = 'break-block';
+                            breakBlock.innerHTML = `Break (${classItem.breakTime} min)`;
+                            cell.appendChild(breakBlock);
+                        }
+                    });
+                    
+                    timetableGrid.appendChild(cell);
+                });
+            });
+            
+            // Add current time indicator
+            if (currentHour >= 8 && currentHour <= 20) {
+                const timeLine = document.createElement('div');
+                timeLine.className = 'current-time-line';
+                
+                const timeLabel = document.createElement('div');
+                timeLabel.className = 'current-time-label';
+                timeLabel.textContent = `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`;
+                
+                // Calculate position (each hour is approximately 80px)
+                const position = (currentHour - 8) * 80 + (currentMinute / 60) * 80;
+                timeLine.style.top = `${position + 40}px`;
+                timeLabel.style.top = `${position + 38}px`;
+                
+                timetableGrid.appendChild(timeLine);
+                timetableGrid.appendChild(timeLabel);
+            }
+            
+            container.appendChild(timetableGrid);
+        }
+        
+        // Calendar Views
+        function initializeCalendar() {
+            if (currentView === 'day') renderDayView();
+            if (currentView === 'week') renderWeekView();
+            if (currentView === 'month') renderMonthView();
+        }
+        
+        function renderDayView() {
+            const container = document.getElementById('daySchedule');
+            container.innerHTML = '';
+            
+            document.getElementById('currentDay').textContent = currentDate.toLocaleDateString('en', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            const dateStr = currentDate.toISOString().split('T')[0];
+            const dayName = currentDate.toLocaleDateString('en', { weekday: 'long' }).toLowerCase();
+            
+            const dayTasks = tasks.filter(t => t.date === dateStr);
+            const dayClasses = classes.filter(c => c.day === dayName);
+            
+            // Sort by time
+            const allItems = [
+                ...dayClasses.map(c => ({...c, type: 'class'})),
+                ...dayTasks.map(t => ({...t, type: 'task'}))
+            ].sort((a, b) => a.time.localeCompare(b.time));
+            
+            if (allItems.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">No tasks or classes scheduled for today</p>';
+                return;
+            }
+            
+            // Group by time
+            const timeGroups = {};
+            allItems.forEach(item => {
+                if (!timeGroups[item.time]) {
+                    timeGroups[item.time] = [];
+                }
+                timeGroups[item.time].push(item);
+            });
+            
+            // Render time groups
+            Object.keys(timeGroups).sort().forEach(time => {
+                const hourDiv = document.createElement('div');
+                hourDiv.className = 'flex items-start p-3 border-b border-gray-100 hover:bg-gray-50 min-w-max';
+                
+                let itemsHtml = '';
+                timeGroups[time].forEach(item => {
+                    if (item.type === 'class') {
+                        // Find notes for this class
+                        const classNotes = notes.filter(note => note.associatedClassId === item.id);
+                        const notesHtml = classNotes.length > 0 ? 
+                            classNotes.map(note => `<div class="note-tag"><i class="fas fa-sticky-note mr-1"></i>${note.title}</div>`).join('') : '';
+                        
+                        itemsHtml += createClassElement(item, true).outerHTML + notesHtml;
+                    } else {
+                        itemsHtml += createTaskElement(item).outerHTML;
+                    }
+                });
+                
+                hourDiv.innerHTML = `
+                    <div class="w-20 text-sm text-gray-600 flex-shrink-0">${time}</div>
+                    <div class="flex-1 min-h-[60px]">
+                        ${itemsHtml}
+                    </div>
+                `;
+                container.appendChild(hourDiv);
+            });
+        }
+        
+        function renderWeekView() {
+            const container = document.getElementById('weekSchedule');
+            container.innerHTML = '';
+            
+            const startOfWeek = new Date(currentDate);
+            startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
+            
+            const weekStr = `${startOfWeek.toLocaleDateString()} - ${new Date(startOfWeek.getTime() + 6 * 24 * 60 * 60 * 1000).toLocaleDateString()}`;
+            document.getElementById('currentWeek').textContent = weekStr;
+            
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(startOfWeek.getTime() + i * 24 * 60 * 60 * 1000);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayName = date.toLocaleDateString('en', { weekday: 'long' }).toLowerCase();
+                
+                const dayTasks = tasks.filter(t => t.date === dateStr);
+                const dayClasses = classes.filter(c => c.day === dayName);
+                
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'border rounded-lg p-3 min-h-[200px]';
+                dayDiv.innerHTML = `
+                    <div class="text-center font-medium mb-2 ${date.toDateString() === new Date().toDateString() ? 'text-blue-600' : ''}">
+                        ${days[i]}<br>
+                        <span class="text-sm">${date.getDate()}</span>
+                    </div>
+                    <div class="space-y-1">
+                        ${dayClasses.slice(0, 2).map(c => `
+                            <div class="text-xs p-2 bg-purple-100 rounded truncate">
+                                <i class="fas fa-graduation-cap mr-1"></i>${c.time} ${c.subject}
+                            </div>
+                        `).join('')}
+                        ${dayTasks.slice(0, 2).map(t => `
+                            <div class="text-xs p-2 bg-gray-100 rounded truncate ${t.completed ? 'line-through opacity-50' : ''}">
+                                ${t.time} - ${t.title}
+                            </div>
+                        `).join('')}
+                        ${(dayClasses.length + dayTasks.length) > 4 ? `<div class="text-xs text-gray-500">+${dayClasses.length + dayTasks.length - 4} more</div>` : ''}
+                    </div>
+                `;
+                container.appendChild(dayDiv);
+            }
+        }
+        
+        function renderMonthView() {
+            const container = document.getElementById('monthSchedule');
+            container.innerHTML = '';
+            
+            document.getElementById('currentMonth').textContent = currentDate.toLocaleDateString('en', { 
+                year: 'numeric', 
+                month: 'long' 
+            });
+            
+            const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            const lastDay = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+            const startDate = new Date(firstDay);
+            startDate.setDate(startDate.getDate() - firstDay.getDay());
+            
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            days.forEach(day => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'text-center font-medium text-gray-600 p-2';
+                dayHeader.textContent = day;
+                container.appendChild(dayHeader);
+            });
+            
+            for (let i = 0; i < 42; i++) {
+                const date = new Date(startDate.getTime() + i * 24 * 60 * 60 * 1000);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayName = date.toLocaleDateString('en', { weekday: 'long' }).toLowerCase();
+                
+                const dayTasks = tasks.filter(t => t.date === dateStr);
+                const dayClasses = classes.filter(c => c.day === dayName);
+                
+                const dayDiv = document.createElement('div');
+                dayDiv.className = `calendar-day border p-1 ${date.getMonth() !== currentDate.getMonth() ? 'text-gray-400 bg-gray-50' : ''} ${date.toDateString() === new Date().toDateString() ? 'bg-blue-50' : ''}`;
+                dayDiv.innerHTML = `
+                    <div class="font-medium mb-1 text-center">${date.getDate()}</div>
+                    <div class="space-y-1">
+                        ${dayClasses.slice(0, 1).map(c => `
+                            <div class="text-xs p-1 bg-purple-100 rounded truncate">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                        `).join('')}
+                        ${dayTasks.slice(0, 1).map(t => `
+                            <div class="text-xs p-1 bg-blue-100 rounded truncate ${t.completed ? 'line-through opacity-50' : ''}">
+                                ${t.time}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(dayDiv);
+            }
+        }
+        
+        function renderAllTasks() {
+            const container = document.getElementById('allTasks');
+            container.innerHTML = '';
+            
+            const sortedTasks = tasks.sort((a, b) => new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time));
+            const sortedClasses = classes.sort((a, b) => {
+                const dayOrder = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+                return dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day) || a.time.localeCompare(b.time);
+            });
+            
+            if (sortedTasks.length === 0 && sortedClasses.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">No tasks or classes found</p>';
+                return;
+            }
+            
+            sortedClasses.forEach(classItem => {
+                container.appendChild(createClassElement(classItem));
+            });
+            
+            sortedTasks.forEach(task => {
+                container.appendChild(createTaskElement(task));
+            });
+        }
+        
+        // Navigation Functions
+        function changeDay(direction) {
+            currentDate.setDate(currentDate.getDate() + direction);
+            renderDayView();
+        }
+        
+        function changeWeek(direction) {
+            currentDate.setDate(currentDate.getDate() + (direction * 7));
+            renderWeekView();
+        }
+        
+        function changeMonth(direction) {
+            currentDate.setMonth(currentDate.getMonth() + direction);
+            renderMonthView();
+        }
+        
+        // Dark Mode
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            document.body.classList.toggle('dark');
+            const icon = document.getElementById('darkModeIcon');
+            icon.className = darkMode ? 'fas fa-sun text-yellow-400' : 'fas fa-moon text-gray-600';
+            localStorage.setItem('darkMode', darkMode);
+        }
+        
+        // Focus Mode
+        function toggleFocusMode() {
+            focusMode = !focusMode;
+            const appScreen = document.getElementById('appScreen');
+            
+            if (focusMode) {
+                appScreen.classList.add('focus-mode');
+                showFocusModeContent();
+            } else {
+                appScreen.classList.remove('focus-mode');
+                // Return to previous view when exiting focus mode
+                showView(previousView);
+            }
+        }
+        
+        function showFocusModeContent() {
+            const mainContent = document.querySelector('main');
+            mainContent.innerHTML = `
+                <div class="max-w-3xl mx-auto py-12">
+                    <div class="text-center mb-8">
+                        <h1 class="text-3xl font-bold mb-2">Focus Mode</h1>
+                        <p class="text-gray-600">Minimize distractions and concentrate on your current task</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+                        <div id="focusContent" class="text-center">
+                            <!-- Current class/task will be displayed here -->
+                        </div>
+                        
+                        <div class="flex justify-center mt-6">
+                            <button id="focusModeBackBtn" onclick="handleFocusModeBack()" class="btn btn-ghost">
+                                <i class="fas fa-arrow-left mr-2"></i>Back
+                            </button>
+                            <button id="focusModeHomeBtn" onclick="handleFocusModeHome()" class="btn btn-primary ml-2" style="display:none;">
+                                <i class="fas fa-home mr-2"></i>Home
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h2 class="text-xl font-semibold mb-4">Study Timer</h2>
+                        <div class="focus-timer-container">
+                            <div class="focus-timer-display" id="focusTimer">25:00</div>
+                            <div class="focus-timer-controls">
+                                <button onclick="startFocusTimer()" class="btn btn-primary mb-2">
+                                    <i class="fas fa-play mr-2"></i>Start
+                                </button>
+                                <button onclick="resetFocusTimer()" class="btn btn-ghost">
+                                    <i class="fas fa-redo mr-2"></i>Reset
+                                </button>
+                            </div>
+                            <div class="focus-timer-presets">
+                                <div class="timer-preset ${focusTimerDuration === 25 ? 'active' : ''}" onclick="setFocusTimerDuration(25)">25 min</div>
+                                <div class="timer-preset ${focusTimerDuration === 50 ? 'active' : ''}" onclick="setFocusTimerDuration(50)">50 min</div>
+                                <div class="timer-preset ${focusTimerDuration === 90 ? 'active' : ''}" onclick="setFocusTimerDuration(90)">90 min</div>
+                            </div>
+                            <button class="edit-timer-btn" onclick="showTimerEditModal()">
+                                <i class="fas fa-edit mr-1"></i>Custom
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Set current view to focus mode
+            currentView = 'focus';
+            
+            updateFocusContent();
+        }
+        
+        function handleFocusModeBack() {
+            // Check if study timer is running
+            if (focusTimerInterval) {
+                // If timer is running, log out the user
+                logout();
+            } else {
+                // If timer is not running, just go back to previous view
+                toggleFocusMode();
+            }
+        }
+        
+        function handleFocusModeHome() {
+            // Go to dashboard view
+            showView('dashboard');
+            toggleFocusMode();
+        }
+        
+        function setFocusTimerDuration(minutes) {
+            focusTimerDuration = minutes;
+            focusTimeLeft = minutes * 60;
+            updateFocusTimerDisplay();
+            
+            // Update active preset
+            document.querySelectorAll('.timer-preset').forEach(preset => {
+                preset.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        function showTimerEditModal() {
+            const modal = document.createElement('div');
+            modal.className = 'timer-edit-modal';
+            modal.innerHTML = `
+                <div class="timer-edit-content">
+                    <h3 class="text-xl font-semibold mb-4">Set Custom Timer</h3>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Minutes</label>
+                        <input type="number" id="customTimerMinutes" min="1" max="180" value="${focusTimerDuration}" class="input">
+                    </div>
+                    <div class="flex justify-end space-x-2">
+                        <button onclick="closeTimerEditModal()" class="btn btn-ghost">Cancel</button>
+                        <button onclick="saveCustomTimer()" class="btn btn-primary">Save</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        function closeTimerEditModal() {
+            const modal = document.querySelector('.timer-edit-modal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+        
+        function saveCustomTimer() {
+            const minutes = parseInt(document.getElementById('customTimerMinutes').value);
+            if (minutes > 0 && minutes <= 180) {
+                focusTimerDuration = minutes;
+                focusTimeLeft = minutes * 60;
+                updateFocusTimerDisplay();
+                closeTimerEditModal();
+            }
+        }
+        
+        function updateFocusContent() {
+            const now = new Date();
+            const today = now.toISOString().split('T')[0];
+            const dayName = now.toLocaleDateString('en', { weekday: 'long' }).toLowerCase();
+            
+            // Check for current class
+            const todayClasses = classes.filter(c => c.day === dayName);
+            const currentClass = todayClasses.find(c => {
+                const classTime = new Date(`${today} ${c.time}`);
+                const endTime = new Date(`${today} ${c.endTime}`);
+                return now >= classTime && now <= endTime;
+            });
+            
+            // Check for current task
+            const todayTasks = tasks.filter(t => t.date === today && !t.completed);
+            const currentTask = todayTasks.find(t => {
+                const taskTime = new Date(`${t.date} ${t.time}`);
+                return taskTime >= now && taskTime <= new Date(now.getTime() + 60 * 60 * 1000);
+            });
+            
+            const focusContent = document.getElementById('focusContent');
+            
+            if (currentClass) {
+                const endTime = new Date(`${today} ${currentClass.endTime}`);
+                focusContent.innerHTML = `
+                    <div class="mb-6">
+                        <div class="text-5xl mb-4">🎓</div>
+                        <h3 class="text-2xl font-bold mb-2">${currentClass.subject}</h3>
+                        <p class="text-gray-600 mb-1">Teacher: ${currentClass.teacher || 'TBD'}</p>
+                        <p class="text-gray-600 mb-4">Room: ${currentClass.room || 'TBD'}</p>
+                        <div class="text-4xl font-mono mb-2" id="focusClassTimer">00:00</div>
+                        <p class="text-gray-500">Time remaining</p>
+                    </div>
+                `;
+                startClassTimer(endTime);
+            } else if (currentTask) {
+                focusContent.innerHTML = `
+                    <div class="mb-6">
+                        <div class="text-5xl mb-4">📝</div>
+                        <h3 class="text-2xl font-bold mb-2">${currentTask.title}</h3>
+                        <p class="text-gray-600 mb-4">${currentTask.description || ''}</p>
+                        <div class="text-4xl font-mono mb-2" id="focusTaskTimer">00:00</div>
+                        <p class="text-gray-500">Time until due</p>
+                    </div>
+                `;
+                startTaskTimer(currentTask);
+            } else {
+                focusContent.innerHTML = `
+                    <div class="mb-6">
+                        <div class="text-5xl mb-4">😌</div>
+                        <h3 class="text-2xl font-bold mb-2">Free Time</h3>
+                        <p class="text-gray-600">No current class or task. Enjoy your break!</p>
+                    </div>
+                `;
+            }
+            
+            // Show/hide home button based on whether study timer is running
+            const homeBtn = document.getElementById('focusModeHomeBtn');
+            if (focusTimerInterval) {
+                homeBtn.style.display = 'inline-flex';
+            } else {
+                homeBtn.style.display = 'none';
+            }
+        }
+        
+        function startClassTimer(endTime) {
+            if (focusClassTimerInterval) clearInterval(focusClassTimerInterval);
+            
+            const timerElement = document.getElementById('focusClassTimer');
+            if (!timerElement) return;
+            
+            focusClassTimerInterval = setInterval(() => {
+                const now = new Date();
+                const diff = endTime - now;
+                
+                if (diff <= 0) {
+                    timerElement.textContent = '00:00';
+                    clearInterval(focusClassTimerInterval);
+                    updateFocusContent(); // Refresh to show next item
+                    return;
+                }
+                
+                const minutes = Math.floor(diff / 60000);
+                const seconds = Math.floor((diff % 60000) / 1000);
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+        
+        function startTaskTimer(task) {
+            if (focusTaskTimerInterval) clearInterval(focusTaskTimerInterval);
+            
+            const timerElement = document.getElementById('focusTaskTimer');
+            if (!timerElement) return;
+            
+            const taskTime = new Date(`${task.date} ${task.time}`);
+            
+            focusTaskTimerInterval = setInterval(() => {
+                const now = new Date();
+                const diff = taskTime - now;
+                
+                if (diff <= 0) {
+                    timerElement.textContent = '00:00';
+                    clearInterval(focusTaskTimerInterval);
+                    updateFocusContent(); // Refresh to show next item
+                    return;
+                }
+                
+                const minutes = Math.floor(diff / 60000);
+                const seconds = Math.floor((diff % 60000) / 1000);
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+        
+        function startFocusTimer() {
+            if (focusTimerInterval) return;
+            
+            focusTimerInterval = setInterval(() => {
+                focusTimeLeft--;
+                updateFocusTimerDisplay();
+                
+                if (focusTimeLeft <= 0) {
+                    clearInterval(focusTimerInterval);
+                    focusTimerInterval = null;
+                    
+                    // Play sound and show notification
+                    const alarmSound = document.getElementById('alarmSound');
+                    alarmSound.play().catch(e => console.log('Audio play failed:', e));
+                    
+                    // Show WhatsApp-style notification for timer ended
+                    showWhatsAppNotification({
+                        id: Date.now(),
+                        type: 'timer',
+                        title: 'Focus Session Complete',
+                        message: 'Your focus session has ended. Great job!',
+                        category: 'success',
+                        time: new Date(),
+                        sent: false
+                    });
+                    
+                    // Update study hours
+                    const today = new Date().toISOString().split('T')[0];
+                    if (!studyHours[today]) {
+                        studyHours[today] = 0;
+                    }
+                    studyHours[today] += focusTimerDuration / 60; // Convert minutes to hours
+                    saveStudyHours();
+                    
+                    // Reset timer
+                    focusTimeLeft = focusTimerDuration * 60;
+                    updateFocusTimerDisplay();
+                    
+                    // Update the progress chart with new study hours
+                    renderProgressChart();
+                    
+                    // Show home button
+                    const homeBtn = document.getElementById('focusModeHomeBtn');
+                    homeBtn.style.display = 'inline-flex';
+                }
+            }, 1000);
+        }
+        
+        function resetFocusTimer() {
+            if (focusTimerInterval) {
+                clearInterval(focusTimerInterval);
+                focusTimerInterval = null;
+            }
+            focusTimeLeft = focusTimerDuration * 60;
+            updateFocusTimerDisplay();
+        }
+        
+        function updateFocusTimerDisplay() {
+            const minutes = Math.floor(focusTimeLeft / 60);
+            const seconds = focusTimeLeft % 60;
+            const timerElement = document.getElementById('focusTimer');
+            if (timerElement) {
+                timerElement.textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        // Notes Functions
+        function showNotesModal() {
+            document.getElementById('notesModal').classList.remove('hidden');
+            renderNotesList();
+        }
+        
+        function closeNotesModal() {
+            document.getElementById('notesModal').classList.add('hidden');
+        }
+        
+        function addNewNote() {
+            currentNoteId = null;
+            document.getElementById('noteEditorTitle').textContent = 'Add Note';
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+            populateNoteAssociations();
+            document.getElementById('noteEditorModal').classList.remove('hidden');
+        }
+        
+        function editNote(noteId) {
+            currentNoteId = noteId;
+            const note = notes.find(n => n.id === noteId);
+            if (note) {
+                document.getElementById('noteEditorTitle').textContent = 'Edit Note';
+                document.getElementById('noteTitle').value = note.title;
+                document.getElementById('noteContent').value = note.content;
+                populateNoteAssociations();
+                if (note.associatedTaskId) {
+                    document.getElementById('noteAssociation').value = `task-${note.associatedTaskId}`;
+                } else if (note.associatedClassId) {
+                    document.getElementById('noteAssociation').value = `class-${note.associatedClassId}`;
+                }
+                document.getElementById('noteEditorModal').classList.remove('hidden');
+            }
+        }
+        
+        function closeNoteEditorModal() {
+            document.getElementById('noteEditorModal').classList.add('hidden');
+        }
+        
+        function populateNoteAssociations() {
+            const associationSelect = document.getElementById('noteAssociation');
+            const tasksOptgroup = associationSelect.querySelector('optgroup[label="Tasks"]');
+            const classesOptgroup = associationSelect.querySelector('optgroup[label="Classes"]');
+            
+            tasksOptgroup.innerHTML = '';
+            classesOptgroup.innerHTML = '';
+            
+            tasks.forEach(task => {
+                const option = document.createElement('option');
+                option.value = `task-${task.id}`;
+                option.textContent = `${task.title} (${task.date} ${task.time})`;
+                tasksOptgroup.appendChild(option);
+            });
+            
+            classes.forEach(classItem => {
+                const option = document.createElement('option');
+                option.value = `class-${classItem.id}`;
+                option.textContent = `${classItem.subject} (${classItem.day} ${classItem.time})`;
+                classesOptgroup.appendChild(option);
+            });
+        }
+        
+        function saveNote(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('noteTitle').value;
+            const content = document.getElementById('noteContent').value;
+            const association = document.getElementById('noteAssociation').value;
+            
+            let associatedTaskId = null;
+            let associatedClassId = null;
+            
+            if (association.startsWith('task-')) {
+                associatedTaskId = parseInt(association.split('-')[1]);
+            } else if (association.startsWith('class-')) {
+                associatedClassId = parseInt(association.split('-')[1]);
+            }
+            
+            if (currentNoteId) {
+                // Update existing note
+                const note = notes.find(n => n.id === currentNoteId);
+                if (note) {
+                    note.title = title;
+                    note.content = content;
+                    note.associatedTaskId = associatedTaskId;
+                    note.associatedClassId = associatedClassId;
+                    note.updatedAt = new Date().toISOString();
+                }
+            } else {
+                // Create new note
+                const note = {
+                    id: Date.now(),
+                    title,
+                    content,
+                    associatedTaskId,
+                    associatedClassId,
+                    userId: currentUser.id,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                notes.push(note);
+            }
+            
+            saveNotes();
+            closeNoteEditorModal();
+            renderNotesList();
+        }
+        
+        function deleteNote(noteId) {
+            if (confirm('Are you sure you want to delete this note?')) {
+                notes = notes.filter(n => n.id !== noteId);
+                saveNotes();
+                renderNotesList();
+            }
+        }
+        
+        function renderNotesList() {
+            const container = document.getElementById('notesList');
+            container.innerHTML = '';
+            
+            if (notes.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">No notes found. Create your first note!</p>';
+                return;
+            }
+            
+            // Sort notes by creation date (newest first)
+            const sortedNotes = [...notes].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            sortedNotes.forEach(note => {
+                const noteCard = document.createElement('div');
+                noteCard.className = 'note-card';
+                
+                let association = '';
+                if (note.associatedTaskId) {
+                    const task = tasks.find(t => t.id === note.associatedTaskId);
+                    if (task) {
+                        association = `<p class="text-xs text-gray-500 mt-1">Associated with task: ${task.title}</p>`;
+                    }
+                } else if (note.associatedClassId) {
+                    const classItem = classes.find(c => c.id === note.associatedClassId);
+                    if (classItem) {
+                        association = `<p class="text-xs text-gray-500 mt-1">Associated with class: ${classItem.subject}</p>`;
+                    }
+                }
+                
+                noteCard.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-medium">${note.title}</h4>
+                        <div class="flex space-x-2">
+                            <button onclick="editNote(${note.id})" class="text-blue-500 hover:text-blue-700">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="deleteNote(${note.id})" class="text-red-500 hover:text-red-700">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 text-sm mb-2">${note.content}</p>
+                    ${association}
+                    <p class="text-xs text-gray-400">Created: ${new Date(note.createdAt).toLocaleString()}</p>
+                `;
+                
+                container.appendChild(noteCard);
+            });
+        }
+        
+        // Search and Filter
+        function showSearchModal() {
+            document.getElementById('searchModal').classList.remove('hidden');
+            document.getElementById('searchInput').focus();
+        }
+        
+        function closeSearchModal() {
+            document.getElementById('searchModal').classList.add('hidden');
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchResults').innerHTML = '';
+        }
+        
+        function searchTasks() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const taskResults = tasks.filter(task => 
+                task.title.toLowerCase().includes(query) || 
+                task.description.toLowerCase().includes(query)
+            );
+            const classResults = classes.filter(classItem =>
+                classItem.subject.toLowerCase().includes(query) ||
+                classItem.teacher.toLowerCase().includes(query)
+            );
+            
+            const resultsContainer = document.getElementById('searchResults');
+            resultsContainer.innerHTML = '';
+            
+            if (taskResults.length === 0 && classResults.length === 0) {
+                resultsContainer.innerHTML = '<p class="text-gray-500 text-center py-4">No tasks or classes found</p>';
+                return;
+            }
+            
+            classResults.forEach(classItem => {
+                resultsContainer.appendChild(createClassElement(classItem));
+            });
+            
+            taskResults.forEach(task => {
+                resultsContainer.appendChild(createTaskElement(task));
+            });
+        }
+        
+        // Import/Export
+        function exportTasks() {
+            const data = {
+                tasks: tasks,
+                classes: classes,
+                notes: notes,
+                exportDate: new Date().toISOString()
+            };
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `schedule_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+        
+        function importTasks(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (data.tasks) {
+                        data.tasks.forEach(task => {
+                            task.id = Date.now() + Math.random();
+                            task.userId = currentUser.id;
+                        });
+                        tasks = [...tasks, ...data.tasks];
+                    }
+                    
+                    if (data.classes) {
+                        data.classes.forEach(classItem => {
+                            classItem.id = Date.now() + Math.random();
+                            classItem.userId = currentUser.id;
+                        });
+                        classes = [...classes, ...data.classes];
+                    }
+                    
+                    if (data.notes) {
+                        data.notes.forEach(note => {
+                            note.id = Date.now() + Math.random();
+                            note.userId = currentUser.id;
+                        });
+                        notes = [...notes, ...data.notes];
+                    }
+                    
+                    saveData();
+                    updateDashboard();
+                    updateCurrentClassBar();
+                    renderCurrentView();
+                    updateTimetable();
+                    
+                    // Update service worker with new class schedule
+                    sendClassScheduleToServiceWorker();
+                    
+                    alert('Schedule imported successfully!');
+                } catch (error) {
+                    alert('Error importing schedule. Please check the file format.');
+                }
+            };
+            reader.readAsText(file);
+        }
+        
+        // Notifications
+        function scheduleNotification(task) {
+            const taskDateTime = new Date(task.date + ' ' + task.time);
+            const notificationTime = new Date(taskDateTime.getTime() - task.notification * 60000);
+            
+            const notification = {
+                id: Date.now(),
+                taskId: task.id,
+                type: 'task',
+                title: task.title,
+                time: notificationTime,
+                sent: false
+            };
+            
+            notifications.push(notification);
+            saveData();
+        }
+        
+        function scheduleClassNotifications(classItem) {
+            // Schedule reminder notification (10 minutes before class)
+            const classDateTime = getNextClassDate(classItem);
+            const reminderTime = new Date(classDateTime.getTime() - 10 * 60000);
+            
+            // Create reminder notification
+            const reminderNotification = {
+                id: Date.now(),
+                type: 'class-reminder',
+                title: 'Class Reminder',
+                message: `${classItem.subject} with ${classItem.teacher || 'your teacher'} starts in 10 minutes in Room ${classItem.room || 'TBD'}`,
+                category: 'warning',
+                subject: classItem.subject,
+                teacher: classItem.teacher,
+                room: classItem.room,
+                time: reminderTime,
+                classTime: classDateTime,
+                sent: false
+            };
+            
+            // Schedule start notification (when class begins)
+            const startNotification = {
+                id: Date.now() + 1,
+                type: 'class-start',
+                title: 'Class Starting',
+                message: `${classItem.subject} is starting now in Room ${classItem.room || 'TBD'}`,
+                category: 'info',
+                subject: classItem.subject,
+                teacher: classItem.teacher,
+                room: classItem.room,
+                time: classDateTime,
+                classTime: classDateTime,
+                sent: false
+            };
+            
+            // Schedule end notification (when class ends)
+            const endNotificationTime = new Date(classDateTime.getTime() + classItem.duration * 60000);
+            const endNotification = {
+                id: Date.now() + 2,
+                type: 'class-end',
+                title: 'Class Ended',
+                message: `${classItem.subject} has ended. Time to prepare for your next class!`,
+                category: 'success',
+                subject: classItem.subject,
+                teacher: classItem.teacher,
+                room: classItem.room,
+                time: endNotificationTime,
+                sent: false
+            };
+            
+            // Add to notifications array
+            notifications.push(reminderNotification, startNotification, endNotification);
+            saveData();
+        }
+        
+        function getNextClassDate(classItem) {
+            const today = new Date();
+            const todayDay = today.toLocaleDateString('en', { weekday: 'long' }).toLowerCase();
+            const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+            const targetDay = days.indexOf(classItem.day);
+            const currentDay = today.getDay();
+            
+            let daysUntilTarget = (targetDay - currentDay + 7) % 7;
+            if (daysUntilTarget === 0 && today.getHours() > parseInt(classItem.time.split(':')[0])) {
+                daysUntilTarget = 7;
+            }
+            
+            const nextDate = new Date(today);
+            nextDate.setDate(today.getDate() + daysUntilTarget);
+            
+            const [hours, minutes] = classItem.time.split(':');
+            nextDate.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+            
+            return nextDate;
+        }
+        
+        function startNotificationSystem() {
+            notificationInterval = setInterval(checkNotifications, 30000); // Check every 30 seconds
+            checkNotifications();
+        }
+        
+        function startClassNotificationSystem() {
+            classNotificationInterval = setInterval(checkClassNotifications, 60000); // Check every minute
+            checkClassNotifications();
+        }
+        
+        function checkNotifications() {
+            const now = new Date();
+            
+            notifications.forEach(notification => {
+                if (!notification.sent && new Date(notification.time) <= now) {
+                    showNotification(notification);
+                    notification.sent = true;
+                }
+            });
+            
+            saveData();
+        }
+        
+        function checkClassNotifications() {
+            const now = new Date();
+            const today = now.toISOString().split('T')[0];
+            const dayName = now.toLocaleDateString('en', { weekday: 'long' }).toLowerCase();
+            
+            const todayClasses = classes.filter(c => c.day === dayName);
+            
+            // Check for class endings
+            todayClasses.forEach(classItem => {
+                const classTime = new Date(`${today} ${classItem.time}`);
+                const endTime = new Date(`${today} ${classItem.endTime}`);
+                
+                // Check if class just ended (within the last minute)
+                if (endTime <= now && endTime > new Date(now.getTime() - 60000)) {
+                    // Play class end sound
+                    const classEndSound = document.getElementById('classEndSound');
+                    classEndSound.play().catch(e => console.log('Audio play failed:', e));
+                    
+                    // Play next class sound
+                    const nextClassSound = document.getElementById('nextClassSound');
+                    nextClassSound.play().catch(e => console.log('Audio play failed:', e));
+                    
+                    // Show class end notification
+                    showTransitionIndicator('Class Ended', `${classItem.subject} has ended. Time to prepare for your next class!`);
+                    
+                    // Create notification
+                    const notification = {
+                        id: Date.now(),
+                        type: 'class-end',
+                        title: classItem.subject,
+                        subject: classItem.subject,
+                        teacher: classItem.teacher,
+                        room: classItem.room,
+                        time: now,
+                        sent: false
+                    };
+                    showNotification(notification);
+                    
+                    // Update dashboard and current class bar
+                    updateDashboard();
+                    updateCurrentClassBar();
+                    renderCurrentView();
+                }
+            });
+            
+            // Check for next class starting soon
+            const nextClass = todayClasses
+                .map(c => {
+                    const classTime = new Date(`${today} ${c.time}`);
+                    return {...c, classTime};
+                })
+                .filter(c => c.classTime > now)
+                .sort((a, b) => a.classTime - b.classTime)[0];
+            
+            if (nextClass) {
+                const timeUntilClass = nextClass.classTime - now;
+                const minutesUntilClass = Math.floor(timeUntilClass / 60000);
+                
+                // Alert when 10 minutes until next class
+                if (minutesUntilClass === 10 && lastNextClassCheck !== today + '-' + nextClass.id) {
+                    lastNextClassCheck = today + '-' + nextClass.id;
+                    
+                    // Play next class sound
+                    const nextClassSound = document.getElementById('nextClassSound');
+                    nextClassSound.play().catch(e => console.log('Audio play failed:', e));
+                    
+                    // Announce the next class with text-to-speech
+                    announceNextClass(nextClass);
+                    
+                    // Show next class notification
+                    showTransitionIndicator('Next Class Soon', `${nextClass.subject} with ${nextClass.teacher || 'your teacher'} at ${nextClass.time} in Room ${nextClass.room || 'TBD'} starts in 10 minutes`);
+                    
+                    // Create notification with timer
+                    const notification = {
+                        id: Date.now(),
+                        type: 'next-class',
+                        title: nextClass.subject,
+                        subject: nextClass.subject,
+                        teacher: nextClass.teacher,
+                        room: nextClass.room,
+                        classTime: nextClass.classTime, // Store the class start time
+                        time: now,
+                        sent: false
+                    };
+                    showNotification(notification);
+                }
+            }
+            
+            // Check for classes in progress and update current class bar
+            todayClasses.forEach(classItem => {
+                const classTime = new Date(`${today} ${classItem.time}`);
+                const endTime = new Date(`${today} ${classItem.endTime}`);
+                
+                if (now >= classTime && now <= endTime) {
+                    // Class is in progress - update current class bar
+                    if (lastClassEndCheck !== today + '-' + classItem.id) {
+                        lastClassEndCheck = today + '-' + classItem.id;
+                        updateCurrentClassBar();
+                    }
+                }
+            });
+        }
+        
+        function announceNextClass(classItem) {
+            if ('speechSynthesis' in window) {
+                const announcement = `Your next class is ${classItem.subject} with ${classItem.teacher || 'your teacher'} at ${classItem.time} in Room ${classItem.room || 'TBD'}.`;
+                const utterance = new SpeechSynthesisUtterance(announcement);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                speechSynthesis.speak(utterance);
+            }
+        }
+        
+        function showNotification(notification) {
+            // Play alarm sound
+            const alarmSound = document.getElementById('alarmSound');
+            alarmSound.play().catch(e => console.log('Audio play failed:', e));
+            
+            // Create browser notification
+            if ('Notification' in window && Notification.permission === 'granted') {
+                let message = '';
+                switch(notification.type) {
+                    case 'task':
+                        message = `Task "${notification.title}" is starting soon`;
+                        break;
+                    case 'class-start':
+                        message = `Class "${notification.subject}" with ${notification.teacher} is starting soon in Room ${notification.room}`;
+                        break;
+                    case 'class-end':
+                        message = `Class "${notification.subject}" has ended. Time to move to your next class!`;
+                        break;
+                    case 'class-active':
+                        message = `Class "${notification.subject}" is now in progress`;
+                        break;
+                    case 'next-class':
+                        message = `Next class "${notification.subject}" with ${notification.teacher} at ${formatTime(notification.classTime)} in Room ${notification.room} starts in 10 minutes`;
+                        break;
+                    case 'timer':
+                        message = `Your focus session is complete!`;
+                        break;
+                }
+                
+                // Show system notification (appears in notification center)
+                const systemNotification = new Notification('Time Scheduler Pro', {
+                    body: message,
+                    icon: 'https://picsum.photos/seed/notification/64/64.jpg',
+                    badge: 'https://picsum.photos/seed/badge/32/32.jpg',
+                    tag: notification.id,
+                    requireInteraction: notification.type === 'class-start' || 
+                                      notification.type === 'class-end' || 
+                                      notification.type === 'next-class'
+                });
+                
+                // Handle notification click
+                systemNotification.onclick = function() {
+                    // Focus the window when notification is clicked
+                    window.focus();
+                    
+                    // If it's a class notification, show the class details
+                    if (notification.type === 'class-start' || 
+                        notification.type === 'class-end' || 
+                        notification.type === 'next-class') {
+                        // Show the class in the timetable
+                        showView('timetable');
+                        
+                        // Find and highlight the class
+                        setTimeout(() => {
+                            const classElement = document.querySelector(`[data-class-id="${notification.classId || notification.id}"]`);
+                            if (classElement) {
+                                classElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                classElement.classList.add('ring-4', 'ring-yellow-400');
+                                setTimeout(() => {
+                                    classElement.classList.remove('ring-4', 'ring-yellow-400');
+                                    classElement.classList.add('ring-4', 'ring-blue-500');
+                                    setTimeout(() => {
+                                        classElement.classList.remove('ring-4', 'ring-blue-500');
+                                    }, 2000);
+                                }, 2000);
+                            }
+                        }, 500);
+                    }
+                };
+            }
+            
+            // Add to notification panel
+            const notificationPanel = document.getElementById('notificationPanel');
+            const notificationList = document.getElementById('notificationList');
+            
+            const notificationEl = document.createElement('div');
+            notificationEl.className = 'notification-item';
+            notificationEl.dataset.notificationId = notification.id;
+            
+            let icon = '';
+            let message = '';
+            switch(notification.type) {
+                case 'task':
+                    icon = 'fas fa-tasks';
+                    message = `Task Reminder: ${notification.title}`;
+                    break;
+                case 'class-start':
+                    icon = 'fas fa-bell';
+                    message = `Class Starting: ${notification.subject}`;
+                    break;
+                case 'class-end':
+                    icon = 'fas fa-clock';
+                    message = `Class Ended: ${notification.subject}`;
+                    break;
+                case 'class-active':
+                    icon = 'fas fa-graduation-cap';
+                    message = `Class in Progress: ${notification.subject}`;
+                    break;
+                case 'next-class':
+                    icon = 'fas fa-forward';
+                    message = `Next Class: ${notification.subject} with ${notification.teacher || 'your teacher'} at ${formatTime(notification.classTime)} in Room ${notification.room || 'TBD'}`;
+                    break;
+                case 'timer':
+                    icon = 'fas fa-hourglass-end';
+                    message = `Focus Session Complete`;
+                    break;
+            }
+            
+            notificationEl.innerHTML = `
+                <div class="flex items-start justify-between">
+                    <div class="flex items-start space-x-3">
+                        <i class="${icon} text-blue-500 mt-1"></i>
+                        <div>
+                            <p class="font-medium text-sm">${message}</p>
+                            ${notification.teacher ? `<p class="text-xs text-gray-600">${notification.teacher} - Room ${notification.room}</p>` : ''}
+                            <p class="text-xs text-gray-500 mt-1">${new Date().toLocaleTimeString()}</p>
+                            ${notification.type === 'next-class' ? `<div class="notification-timer" id="timer-${notification.id}">Starts in: --:--</div>` : ''}
+                        </div>
+                    </div>
+                    <button onclick="closeNotification(this)" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            notificationList.insertBefore(notificationEl, notificationList.firstChild);
+            
+            // Show notification panel
+            notificationPanel.classList.add('show');
+            setTimeout(() => {
+                notificationPanel.classList.remove('show');
+            }, 8000);
+            
+            // If it's a next-class notification, start a timer
+            if (notification.type === 'next-class' && notification.classTime) {
+                startNotificationTimer(notification.id, notification.classTime);
+            }
+            
+            // Save notification if it's not the active class check
+            if (notification.type !== 'class-active') {
+                notification.sent = true;
+                saveData();
+            }
+            
+            // Add to notification history
+            const notificationData = {
+                id: notification.id,
+                title: notification.title || 'Notification',
+                message: message,
+                timestamp: new Date().toISOString()
+            };
+            addToNotificationHistory(notificationData);
+        }
+        
+        function startNotificationTimer(notificationId, classTime) {
+            // Clear any existing timer for this notification
+            if (notificationTimers[notificationId]) {
+                clearInterval(notificationTimers[notificationId]);
+            }
+            
+            const timerElement = document.getElementById(`timer-${notificationId}`);
+            if (!timerElement) return;
+            
+            const updateTimer = () => {
+                const now = new Date();
+                const diff = classTime - now;
+                
+                if (diff <= 0) {
+                    timerElement.textContent = 'Class starting now';
+                    clearInterval(notificationTimers[notificationId]);
+                    delete notificationTimers[notificationId];
+                    return;
+                }
+                
+                const minutes = Math.floor(diff / 60000);
+                const seconds = Math.floor((diff % 60000) / 1000);
+                timerElement.textContent = `Starts in: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+            };
+            
+            updateTimer();
+            notificationTimers[notificationId] = setInterval(updateTimer, 1000);
+        }
+        
+        function closeNotification(btn) {
+            const notificationItem = btn.closest('.notification-item');
+            const notificationId = notificationItem.dataset.notificationId;
+            
+            // Clear timer if it exists
+            if (notificationTimers[notificationId]) {
+                clearInterval(notificationTimers[notificationId]);
+                delete notificationTimers[notificationId];
+            }
+            
+            notificationItem.remove();
+        }
+        
+        function showTransitionIndicator(title, message) {
+            const indicator = document.getElementById('transitionIndicator');
+            document.getElementById('transitionTitle').textContent = title;
+            document.getElementById('transitionMessage').textContent = message;
+            indicator.classList.remove('hidden');
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                indicator.classList.add('hidden');
+            }, 5000);
+        }
+        
+        function hideTransitionIndicator() {
+            document.getElementById('transitionIndicator').classList.add('hidden');
+        }
+        
+        // WhatsApp-style Notification Functions
+        function showWhatsAppNotification(notification) {
+            // Play alarm sound
+            const alarmSound = document.getElementById('alarmSound');
+            alarmSound.play().catch(e => console.log('Audio play failed:', e));
+            
+            // Create WhatsApp-style notification
+            const notificationElement = document.createElement('div');
+            notificationElement.className = 'whatsapp-notification';
+            notificationElement.dataset.notificationId = notification.id;
+            
+            // Get icon based on notification type
+            let icon = 'fas fa-bell';
+            let iconColor = '#128c7e';
+            if (notification.type === 'class-start' || notification.type === 'class-reminder') {
+                icon = 'fas fa-graduation-cap';
+                iconColor = '#075e54';
+            } else if (notification.type === 'class-end') {
+                icon = 'fas fa-clock';
+                iconColor = '#075e54';
+            } else if (notification.type === 'task') {
+                icon = 'fas fa-tasks';
+                iconColor = '#128c7e';
+            } else if (notification.type === 'timer') {
+                icon = 'fas fa-check-circle';
+                iconColor = '#25d366';
+            } else if (notification.type === 'reminder') {
+                icon = 'fas fa-exclamation-circle';
+                iconColor = '#ffc107';
+            }
+            
+            notificationElement.innerHTML = `
+                <button class="whatsapp-notification-close" onclick="closeWhatsAppNotification(this)">×</button>
+                <div class="whatsapp-notification-header">
+                    <h4>Time Scheduler Pro</h4>
+                    <span class="whatsapp-notification-time">${formatTime(new Date())}</span>
+                </div>
+                <div class="whatsapp-notification-body">
+                    <div class="whatsapp-notification-icon" style="background: ${iconColor}">
+                        <i class="${icon}"></i>
+                    </div>
+                    <div class="whatsapp-notification-content">
+                        <div class="whatsapp-notification-title">${notification.title}</div>
+                        <div class="whatsapp-notification-message">${notification.message || ''}</div>
+                    </div>
+                </div>
+            `;
+            
+            // Add to notification container
+            const container = document.getElementById('notificationContainer');
+            container.appendChild(notificationElement);
+            
+            // Show with animation
+            setTimeout(() => {
+                notificationElement.classList.add('show');
+            }, 10);
+            
+            // Auto-hide after 10 seconds
+            setTimeout(() => {
+                closeWhatsAppNotification(notificationElement.querySelector('.whatsapp-notification-close'));
+            }, 10000);
+            
+            // If browser notifications are supported and permission granted, show one
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    // Show system notification (appears in notification center)
+                    const systemNotification = new Notification('Time Scheduler Pro', {
+                        body: notification.message || notification.title,
+                        icon: 'https://picsum.photos/seed/notification/64/64.jpg',
+                        badge: 'https://picsum.photos/seed/badge/32/32.jpg',
+                        tag: notification.id,
+                        requireInteraction: notification.type === 'class-start' || 
+                                          notification.type === 'class-end' || 
+                                          notification.type === 'class-reminder'
+                    });
+                    
+                    // Handle notification click
+                    systemNotification.onclick = function() {
+                        // Focus the window when notification is clicked
+                        window.focus();
+                        
+                        // If it's a class notification, show the class details
+                        if (notification.type === 'class-start' || 
+                            notification.type === 'class-end' || 
+                            notification.type === 'class-reminder') {
+                            // Show the class in the timetable
+                            showView('timetable');
+                            
+                            // Find and highlight the class
+                            setTimeout(() => {
+                                const classElement = document.querySelector(`[data-class-id="${notification.classId || notification.id}"]`);
+                                if (classElement) {
+                                    classElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                    classElement.classList.add('ring-4', 'ring-yellow-400');
+                                    setTimeout(() => {
+                                        classElement.classList.remove('ring-4', 'ring-yellow-400');
+                                        classElement.classList.add('ring-4', 'ring-blue-500');
+                                        setTimeout(() => {
+                                            classElement.classList.remove('ring-4', 'ring-blue-500');
+                                        }, 2000);
+                                    }, 2000);
+                                }
+                            }, 500);
+                        }
+                    };
+                    
+                    // Auto-close after 10 seconds for non-interactive notifications
+                    if (!systemNotification.requireInteraction) {
+                        setTimeout(() => {
+                            systemNotification.close();
+                        }, 10000);
+                    }
+                } catch (error) {
+                    console.log('System notification failed:', error);
+                }
+            }
+            
+            // Add to notification history
+            const notificationData = {
+                id: notification.id,
+                title: notification.title,
+                message: notification.message || '',
+                timestamp: new Date().toISOString()
+            };
+            addToNotificationHistory(notificationData);
+        }
+        
+        function closeWhatsAppNotification(closeBtn) {
+            const notification = closeBtn.closest('.whatsapp-notification');
+            notification.classList.remove('show');
+            
+            // Remove from DOM after animation completes
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 400);
+        }
+        
+        // Utility Functions
+        function formatDateForInput(date) {
+            return date.toISOString().split('T')[0];
+        }
+        
+        function formatTime(date) {
+            return date.toTimeString().slice(0, 5);
+        }
+          
+        function initializeApp() {
+            const savedDarkMode = localStorage.getItem('darkMode') === 'true';
+            if (savedDarkMode) {
+                toggleDarkMode();
+            }
+        }
+        
+        function showNotificationStatus(type, message) {
+            const statusEl = document.getElementById('notificationStatus');
+            const iconEl = statusEl.querySelector('.notification-status-icon i');
+            const textEl = statusEl.querySelector('.notification-status-text');
+            
+            statusEl.className = `notification-status ${type}`;
+            
+            switch(type) {
+                case 'success':
+                    iconEl.className = 'fas fa-check';
+                    break;
+                case 'error':
+                    iconEl.className = 'fas fa-times';
+                    break;
+                case 'warning':
+                    iconEl.className = 'fas fa-exclamation-triangle';
+                    break;
+                case 'info':
+                    iconEl.className = 'fas fa-info-circle';
+                    break;
+            }
+            
+            textEl.textContent = message;
+            statusEl.style.display = 'flex';
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                hideNotificationStatus();
+            }, 5000);
+        }
+        
+        function hideNotificationStatus() {
+            document.getElementById('notificationStatus').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
